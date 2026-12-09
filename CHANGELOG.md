@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Playbooks**: `local81 run | lint | hosts` execute readable YAML runbooks
+  (`shell`, `sync`, `fetch`, `local`, `package`, `pause`, `debug`) with a strict
+  `{{ expression }}` language (no Jinja2, no `eval`). Dry run is the default;
+  `--apply` executes. `--limit`, `--var`, `--forks`, `--yes`. Applied runs write
+  a run record and a `playbook_run` event in the Merkle audit ledger; task
+  output is never stored. See `docs/playbooks.md`.
+- **Inventory** (`inventory.yml`): hosts, groups and defaults named once, with
+  `all` / group / glob / comma-list selection. See `docs/ssh-access.md`.
+- **Jump servers**: `jump:` per host or as a default, chained up to four hops,
+  rendered as an explicit `ProxyCommand` so the key/certificate named in the
+  inventory is also offered to the jump (which `ssh -J` does not do).
+- **SSH certificates**: `local81 ca init | trust | sign | status` — create a
+  user CA, make hosts trust it (drop-in validated by `sshd -t`, rolled back if
+  rejected, `authorized_keys` untouched), and issue short-lived certificates.
+- `local81 exec PATTERN -- COMMAND`: one command across many hosts.
+- `local81 ping [PATTERN]`: connect exactly as a playbook would and explain
+  failures (route, key/certificate validity, sudo, suggested fix).
+- `local81 start`: scaffold a starter inventory and a read-only first playbook.
+- `docs/learn.md`: a ten-minute introduction, cheat sheet and Ansible mapping.
 - `LICENSE` (MIT) and `license` metadata in `pyproject.toml`.
 - `SECURITY.md` security policy and this `CHANGELOG.md`.
 - CI matrix across Python 3.12 and 3.13.

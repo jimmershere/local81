@@ -30,6 +30,32 @@ Use `--profile` to apply a profile overlay from `.local81/profiles/` when the co
 
 ---
 
+## Playbooks: `run`, `lint`, `hosts`, `exec`, `ping`, `start`
+
+```bash
+local81 start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate]
+local81 ping  [PATTERN]
+local81 lint  PLAYBOOK...
+local81 hosts [PLAYBOOK]
+local81 run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes]
+local81 exec  PATTERN [--apply] [--become] -- COMMAND
+```
+
+Readable YAML runbooks over an inventory. Dry run unless `--apply`. Full
+reference: [playbooks.md](playbooks.md); introduction: [learn.md](learn.md).
+
+## `local81 ca`
+
+```bash
+local81 ca init   [--no-passphrase] [--execute]
+local81 ca trust  [PATTERN] [--execute]
+local81 ca sign   [--key PUB] [--principals CSV] [--validity +16h] [--id NAME] [--execute]
+local81 ca status [--cert PATH]
+```
+
+SSH certificate authority for short-lived operator certificates. Planned unless
+`--execute`. See [ssh-access.md](ssh-access.md).
+
 ## `local81 init`
 
 Initializes the `.local81/` workspace directory structure and generates `config.ini` by importing a legacy `settings.cfg` or a modern config. Guided mode also writes a matching `config.yaml` mirror.

@@ -19,6 +19,7 @@ Every panel on that page is real captured output (5–10s clips): deploy to ten 
 
 ## What's inside
 
+- **Playbooks & ad-hoc commands** — `run`, `lint`, `exec`, `ping`: readable YAML runbooks over an inventory, dry-run by default, through jump servers, with keys or SSH certificates (`local81 ca`).
 - **Fleet onboarding over SSH** — `keys`, `onboard`, `doctor --fleet`: keygen, `ssh-copy-id`, a read-only uptime/tooling sweep, and a per-fleet readiness report. Nothing lands on the targets.
 - **Desired-state deploy & repair** — `plan`, `deploy`, upgrade, `rollback`; `deploy --check` detects drift and a converge run repairs only what moved, content-addressed by sha256.
 - **Tamper-evident Merkle audit ledger** — every run is hash-chained and Merkle-rooted. `audit verify` recomputes the chain, `audit prove` gives an O(log n) inclusion proof, `audit emit` POSTs a signed receipt to a collector.
@@ -35,6 +36,22 @@ Feedback, issues, and borrowed workflow ideas are welcome — especially if they
 This software is named **Local 81** in honor of the real **Local 81** — the bakery union local at the **Chef Pierre** plant in **Traverse City, Michigan** — the storied pie bakery (founded in 1922 and famous in the Cherry Capital of the World) where the members of Local 81 ran the line for many years.
 
 We borrowed that union-hall ethos on purpose. A deployment tool, like a bakery floor, runs on the same values the Local stood for: skilled hands, dependable shifts, plans you can read, and work you can hand to the next operator with confidence. Every run is **union made** — planned, audited, and accountable. Calling it Local 81 keeps that heritage of organized, careful, take-pride-in-the-work labor at the center of the tool.
+
+## Ten-minute start
+
+```bash
+local81 start --hosts web1.example.com,web2.example.com --user deploy
+local81 ping all                           # can I reach them — and if not, why?
+local81 run playbooks/hello.yml            # dry run: prints every command
+local81 run playbooks/hello.yml --apply    # do it
+```
+
+A playbook is a short YAML file you can read top to bottom; a dry run is always
+the default. Hosts behind a bastion need one line (`jump: bastion`), and
+short-lived SSH certificates replace scattered keys with three commands
+(`local81 ca init`, `ca trust`, `ca sign`). Start with
+[docs/learn.md](docs/learn.md), then [docs/playbooks.md](docs/playbooks.md) and
+[docs/ssh-access.md](docs/ssh-access.md).
 
 ## Requirements
 
@@ -127,6 +144,9 @@ make quality
 
 Start here if another tech needs to pick it up quickly:
 
+- `docs/learn.md`
+- `docs/playbooks.md`
+- `docs/ssh-access.md`
 - `docs/quickstart.md`
 - `docs/setup-guide.md`
 - `docs/commands.md`
