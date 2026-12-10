@@ -49,10 +49,17 @@ def run_start(*, hosts: str | None = None, user: str | None = None, jump: str | 
     names = [h.strip() for h in (hosts or "").split(",") if h.strip()]
     host_lines = []
     if jump:
-        jump_name = jump.rpartition("@")[2].partition(":")[0]
-        host_lines.append("  %s: {address: %s, jump: none}   # the jump server itself is reached directly" % (
-            jump_name.split(".")[0], jump_name))
-        jump = jump_name.split(".")[0]
+        jump_user, _, rest = jump.rpartition("@")
+        jump_address, _, jump_port = rest.partition(":")
+        jump_name = jump_address.split(".")[0]
+        fields = ["address: %s" % jump_address]
+        if jump_user:
+            fields.append("user: %s" % jump_user)
+        if jump_port:
+            fields.append("port: %s" % jump_port)
+        fields.append("jump: none")
+        host_lines.append("  %s: {%s}   # the jump server itself is reached directly" % (jump_name, ", ".join(fields)))
+        jump = jump_name
     for name in names or ["web1"]:
         address = name.rpartition("@")[2]
         host_lines.append("  %s: {address: %s}" % (address.split(".")[0], address))

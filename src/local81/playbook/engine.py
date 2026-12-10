@@ -25,6 +25,7 @@ Contract:
 
 from __future__ import annotations
 
+import fnmatch
 import os
 import re
 import shlex
@@ -391,11 +392,22 @@ class Runner:
                 if host.name not in [o.name for o in out]:
                     out.append(host)
         if limit:
-            wanted = [p.strip() for p in limit.split(",") if p.strip()]
-            import fnmatch
-            out = [h for h in out
-                   if any(h.name == w or w in h.groups or fnmatch.fnmatchcase(h.name, w) for w in wanted)]
+            out = [h for h in out if self._limited(h, limit)]
         return out
+
+    def _limited(self, host: Host, limit: str) -> bool:
+        """Does ``--limit`` keep this host? Same pattern rules as ``hosts:`` —
+        name, group (wherever the inventory declares it), glob, ``all``."""
+        for want in (p.strip() for p in limit.split(",")):
+            if not want:
+                continue
+            if want in ("all", "*") or want == host.name or want in host.groups:
+                return True
+            if host.name in self.inventory.groups.get(want, ()):
+                return True
+            if fnmatch.fnmatchcase(host.name, want):
+                return True
+        return False
 
     # -- process helpers ----------------------------------------------------
     def remote(self, host: Host, command: str, become: bool, sink: Sink, timeout=None) -> tuple[int, str, str]:
@@ -533,6 +545,9 @@ class Runner:
             argv += ["--exclude", str(pattern)]
         if body.get("delete"):
             argv.append("--delete")
+        if become:
+            # The remote end of rsync runs as the login user unless told otherwise.
+            argv += ["--rsync-path", "sudo -n rsync"]
         argv += ["-e", self.inventory.rsync_transport(host), body["src"], "%s:%s" % (host.target, body["dest"])]
         if not self.apply:
             sink.dry(shown(argv))

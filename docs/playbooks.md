@@ -72,7 +72,7 @@ Each task has exactly one type, plus optional attributes.
 | `name` | Label in output and the run record. |
 | `when` | Expression; the task is skipped when false. |
 | `register: NAME` | Stores `{rc, stdout, stderr}` for later tasks on the same host. |
-| `become: true` | Run under `sudo -n`. |
+| `become: true` | Run under `sudo -n`. For `sync`, the remote end of rsync runs under sudo (`--rsync-path 'sudo -n rsync'`), so root-owned destinations work. Not allowed on `local`. |
 | `ignore_errors: true` | A failure is reported and the host continues. |
 | `changed_when` | Expression deciding `changed` vs `ok` for `shell`/`local`. |
 | `timeout` | Seconds before the task is killed (rc 124). |

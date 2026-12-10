@@ -366,6 +366,7 @@ def test_start_scaffolds_a_lintable_project_and_never_overwrites(stubs: Path, ca
     inv = load_inventory()
     assert list(inv.hosts) == ["bastion", "web1", "web2"]
     assert inv.hosts["web1"].jump == "bastion" and inv.hosts["bastion"].jump is None
+    assert (inv.hosts["bastion"].user, inv.hosts["bastion"].port) == ("ops", None)
     assert inv.hosts["web1"].certificate.endswith("id_ed25519-cert.pub")
     assert pb_cmd.run_lint(["playbooks/hello.yml"]) == 0
     Path("inventory.yml").write_text("hosts: {mine: {}}\n")
@@ -383,3 +384,38 @@ def test_cli_dispatches_run_and_exec(monkeypatch) -> None:
     monkeypatch.setattr(cli, "run_exec", lambda pattern, command, **kw: seen.update(command=command) or 0)
     monkeypatch.setattr("sys.argv", ["local81", "exec", "all", "--apply", "--", "df", "-h"])
     assert cli.main() == 0 and seen["command"] == ["df", "-h"]
+
+
+def test_start_keeps_the_jump_servers_own_user_and_port(stubs: Path, capsys) -> None:
+    assert run_start(hosts="web1", user="deploy", jump="ops@gate.example.com:2200") == 0
+    gate = load_inventory().hosts["gate"]
+    assert (gate.user, gate.address, gate.port, gate.jump) == ("ops", "gate.example.com", 2200, None)
+    assert load_inventory().hosts["web1"].user == "deploy"
+
+
+def test_limit_resolves_groups_declared_at_the_top_level_and_all(stubs: Path, capsys) -> None:
+    write(Path("inventory.yml"), json.dumps(INVENTORY))
+    path = write(Path("l.yml"), "name: l\nhosts: all\ntasks:\n  - shell: uptime\n")
+    assert pb_cmd.run_playbook(path, apply_mode=True, limit="data", record=False) == 0  # top-level group
+    assert "deploy@db1 -- bash -c uptime" in stubs.read_text() and "10.0.0.11" not in stubs.read_text()
+    stubs.unlink()
+    assert pb_cmd.run_playbook(path, apply_mode=True, limit="all", record=False) == 0
+    assert stubs.read_text().count("bash -c uptime") == 4
+
+
+def test_sync_with_become_runs_the_remote_rsync_under_sudo(stubs: Path, capsys) -> None:
+    write(Path("inventory.yml"), json.dumps(INVENTORY))
+    path = write(Path("s.yml"), """\
+        name: s
+        hosts: web1
+        tasks:
+          - sync: {src: ./etc/, dest: /etc/app}
+            become: true
+          - sync: {src: ./home/, dest: /home/deploy/app}
+    """)
+    assert pb_cmd.run_playbook(path) == 0
+    out = capsys.readouterr().out
+    assert out.count("--rsync-path 'sudo -n rsync'") == 1
+    assert pb_cmd.run_playbook(path, apply_mode=True, record=False) == 0
+    rsyncs = [c for c in stubs.read_text().splitlines() if c.startswith("rsync ")]
+    assert "--rsync-path sudo -n rsync" in rsyncs[0] and "--rsync-path" not in rsyncs[1]
