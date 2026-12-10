@@ -27,6 +27,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   failures (route, key/certificate validity, sudo, suggested fix).
 - `local81 start`: scaffold a starter inventory and a read-only first playbook.
 - `docs/learn.md`: a ten-minute introduction, cheat sheet and Ansible mapping.
+
+### Changed
+- Documentation rewritten around the playbook-first operating model: `README.md`,
+  `docs/quickstart.md`, `docs/setup-guide.md`, `docs/troubleshooting.md`,
+  `docs/when-to-use-local81.md` and `docs/index.md` replaced; `docs/commands.md`
+  is now a complete reference (every command, option, exit code and environment
+  variable) and a test fails when a CLI option is added without documenting it.
+
+### Removed
+- Dated internal planning notes from `docs/` (the 2026-04-06 phase-1 progress,
+  task-runner plan and task-chain files).
 - `LICENSE` (MIT) and `license` metadata in `pyproject.toml`.
 - `SECURITY.md` security policy and this `CHANGELOG.md`.
 - CI matrix across Python 3.12 and 3.13.

@@ -1,24 +1,51 @@
-# LOCAL-81 Command Reference v0.1
+# Local-81 command reference
+
+Every command, option and behavior. New to the tool? Read
+[learn.md](learn.md) first — this page is for looking things up.
 
 ## Overview
 
 ```
-local81 init [--import PATH] [--force] [--project NAME] [--guided]
-local81 doctor [--plan PATH]
-local81 db <doctor|inventory|tools|monitor|diag|backup|report|audit> [options]
-local81 compliance <report|inventory|harden-plan> [options]
-local81 status
-local81 hooks
-local81 profiles
-local81 profile create NAME
-local81 plan [--scope NAME] [--format json] [--stdout] [--ci] [--summary]
-local81 deploy (--plan PATH | --latest) [options]
-local81 pull [--scope NAME] [--hosts host1,host2] [--rsync-opts OPTS] [--dry-run]
-local81 history [--limit N]
-local81 pull-logs [options]
-local81 diag [options]
-local81 logs RUN_ID
-local81 diff PLAN_A PLAN_B
+Orchestrate hosts (playbooks)
+  local81 start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate] [--dir DIR]
+  local81 ping  [PATTERN] [-i INVENTORY] [--forks N]
+  local81 hosts [PLAYBOOK] [-i INVENTORY] [--limit PATTERN] [--var K=V]
+  local81 lint  PLAYBOOK... [-i INVENTORY]
+  local81 run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes] [--quiet] [--no-record] [-i INVENTORY]
+  local81 exec  PATTERN [--apply] [--become] [--forks N] [-i INVENTORY] -- COMMAND
+
+SSH access
+  local81 keys <ensure|check|copy> [--path PATH] [--hosts CSV] [--hosts-file PATH] [--execute]
+  local81 onboard --hosts CSV [--hosts-file PATH] [--path PATH] [--execute]
+  local81 ca <init|trust|sign|status> [--ca-dir DIR] [--execute]
+
+Deploy files (plans)
+  local81 init [--import PATH] [--force] [--project NAME] [--guided]
+  local81 doctor [--plan PATH] [--fleet]
+  local81 plan [--scope NAME] [--format json] [--stdout] [--ci] [--summary]
+  local81 deploy (--plan PATH | --latest) [options]
+  local81 diff PLAN_A PLAN_B
+  local81 rollback RUN_ID [--execute]
+  local81 pull [--scope NAME] [--hosts host1,host2] [--rsync-opts OPTS] [--dry-run]
+
+Observe and prove
+  local81 status
+  local81 history [--limit N]
+  local81 logs RUN_ID [--host NAME]
+  local81 audit <verify|root|show|prove|emit> [options]
+  local81 pull-logs [options]
+  local81 diag [options]
+  local81 scan PATH... [options]
+
+Govern and maintain
+  local81 compliance <report|inventory|harden-plan> [options]
+  local81 db <doctor|inventory|tools|monitor|diag|backup|report|audit> [options]
+  local81 schedule <add|list|remove|doctor> [options]
+  local81 gc [--keep N] [--max-age-days D] [--execute]
+  local81 hooks
+  local81 profiles
+  local81 profile create NAME
+  local81 ui <semaphore-render|n8n-render|stack-render> [options]
 ```
 
 Global option:
@@ -28,33 +55,320 @@ local81 --profile PROFILE <command>
 ```
 Use `--profile` to apply a profile overlay from `.local81/profiles/` when the command supports it.
 
+### Rules that hold everywhere
+
+- **Nothing changes unless you say so.** Playbook commands (`run`, `exec`) are a
+  dry run without `--apply`. Every other mutating command is planned without
+  `--execute`. `run` and `exec` accept `--execute` as an alias for `--apply`.
+- **Agentless.** Targets need `sshd`, `rsync` and a POSIX shell. Plan-based
+  deploys also use `find` and `sha256sum`.
+- **No passwords.** `become` is `sudo -n`. Local-81 never prompts for, types or
+  stores a sudo or SSH password.
+- **Unknown keys are errors** in playbooks, inventories and config.
+- **Colour** is used on a terminal; set `NO_COLOR=1` to turn it off.
+
+### Exit codes (playbook commands)
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success. For a dry run: the playbook is valid and hosts resolved. |
+| `1` | A host failed or was unreachable; a playbook did not lint; the inventory is invalid. |
+| `64` | Usage error: `--limit` matched no host, or `exec` was given no command. |
+| `2` | Bad command line (argparse). |
+
+### Host patterns
+
+`PATTERN`, `--limit` and a playbook's `hosts:` all take the same thing: a host
+name, a group name, a glob (`web*`), `all`, or a comma list of those. Hosts run
+in inventory order, each at most once. A pattern that matches nothing is an
+error, never an empty successful run.
+
+### The inventory
+
+Found in this order: `-i/--inventory PATH`, `$LOCAL81_INVENTORY`,
+`./inventory.yml`, `./inventory.yaml`, `./.local81/inventory.yml`,
+`./.local81/inventory.yaml`, `~/.config/local81/inventory.yml`. A file named
+explicitly must exist; otherwise a missing inventory just means playbooks must
+carry inline hosts. Format and every key: [ssh-access.md](ssh-access.md).
+
+### Environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `LOCAL81_INVENTORY` | Inventory path, when `-i` is not given. |
+| `L81_SSH_KEY` | Private key for hosts that name no `identity`. |
+| `L81_SSH_INSECURE=1` | Host-key policy `accept-new` for this command (first enrolment only). |
+| `XDG_STATE_HOME` | Where run records go outside a project (default `~/.local/state`). |
+| `NO_COLOR` | Disable colour. |
+| any `NAME=value` | Readable in playbooks as `{{ NAME }}` (lowest precedence). |
+
 ---
 
-## Playbooks: `run`, `lint`, `hosts`, `exec`, `ping`, `start`
+## `local81 start`
+
+Scaffold a first project: `inventory.yml` and a read-only `playbooks/hello.yml`.
 
 ```bash
-local81 start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate]
-local81 ping  [PATTERN]
-local81 lint  PLAYBOOK...
-local81 hosts [PLAYBOOK]
-local81 run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes]
-local81 exec  PATTERN [--apply] [--become] -- COMMAND
+local81 start --hosts web1.example.com,web2.example.com --user deploy
+local81 start --hosts web1,web2 --jump ops@bastion.example.com --certificate
 ```
 
-Readable YAML runbooks over an inventory. Dry run unless `--apply`. Full
-reference: [playbooks.md](playbooks.md); introduction: [learn.md](learn.md).
+| Option | Meaning |
+| --- | --- |
+| `--hosts CSV` | Hosts to list. Each short name is the part before the first dot. Without it a placeholder `web1` is written and a warning printed. |
+| `--user NAME` | Login user on the hosts. Default: your own user name. |
+| `--jump HOST` | Reach every host through this jump server (`[user@]host[:port]`). Adds the jump to the inventory with `jump: none` and sets it as the default. |
+| `--certificate` | Set the default `certificate:` to `~/.ssh/id_ed25519-cert.pub` (issue it with `local81 ca sign`). |
+| `--dir DIR` | Where to write. Default: the current directory. |
+
+Behavior: never overwrites an existing file — it says which were left alone.
+Prints the three commands to try next. Always exits `0`.
+
+## `local81 ping`
+
+Connect to hosts exactly as a playbook would, and explain any failure.
+
+```bash
+local81 ping            # every host
+local81 ping web        # a group
+```
+
+| Option | Meaning |
+| --- | --- |
+| `PATTERN` | Hosts to probe. Default `all`. |
+| `-i, --inventory PATH` | Inventory file. |
+| `--forks N` | Hosts probed at once. Default `5`. |
+
+For each host it prints the route (`control -> bastion -> web1`), the key in
+use and whether the file exists, the certificate's validity window and
+principals (or `EXPIRED`), the host-key policy, and then either `reachable;
+passwordless sudo: yes|no` or the last line `ssh` said plus a suggested fix and
+the exact `ssh` command to try by hand. Read-only: it runs `echo` and
+`sudo -n true` on the target. Exits `1` if any host is unreachable or no
+inventory is found.
+
+## `local81 hosts`
+
+Show hosts and how each is reached.
+
+```bash
+local81 hosts                    # the whole inventory, with groups
+local81 hosts playbooks/web.yml  # only what this playbook targets
+```
+
+| Option | Meaning |
+| --- | --- |
+| `PLAYBOOK` | Optional. Without it the inventory is listed. |
+| `-i, --inventory PATH` | Inventory file. |
+| `--limit PATTERN` | Only these hosts. |
+| `--var K=V` | Variable for playbooks whose `hosts:` use `{{ }}` (repeatable). |
+
+Columns: name, `user@address[:port]`, authentication (`certificate`, `key` or
+`ssh defaults`), route. Opens no connection.
+
+## `local81 lint`
+
+Validate one or more playbooks without touching a host.
+
+```bash
+local81 lint playbooks/*.yml
+```
+
+| Option | Meaning |
+| --- | --- |
+| `PLAYBOOK...` | One or more files. |
+| `-i, --inventory PATH` | Inventory file, used to check `hosts:` patterns. |
+
+Checks structure, unknown keys, task shapes, that `hosts:` patterns resolve, and
+that every `{{ expression }}` parses. Prints notes for things that are legal but
+worth knowing: variables that must come from `--var` or the environment, every
+`delete: true`, every `local` task (runs on the control node), every `package`
+task (needs sudo). Exits `1` if any file has a problem. `run` lints first and
+refuses a playbook that fails.
+
+## `local81 run`
+
+Run a playbook. **Dry run unless `--apply`.**
+
+```bash
+local81 run playbooks/web.yml                          # print what would happen
+local81 run playbooks/web.yml --apply --limit web1     # one host first
+local81 run playbooks/web.yml --apply --forks 5 --var release=2026.13
+local81 run playbooks/nightly.yml --apply --yes --quiet   # timers, CI
+```
+
+| Option | Meaning |
+| --- | --- |
+| `PLAYBOOK` | The playbook file. |
+| `--apply`, `--execute` | Contact the hosts and execute. |
+| `--check` | Explicit dry run (the default; accepted for symmetry). |
+| `--limit PATTERN`, `--host PATTERN` | Only these of the playbook's hosts. |
+| `--var K=V` | Set or override a variable. Repeatable. `true/false/yes/no/on/off`, integers and `none/null` are converted; everything else is a string. |
+| `--forks N` | Hosts run at once. Default `1` (in order, output live). With more, each host's output is printed as one block when it finishes. |
+| `-y, --yes` | Auto-approve `pause` tasks. Required when there is no terminal. |
+| `-q, --quiet` | Suppress normal output (errors that stop the run before it starts are still shown); rely on the exit code. |
+| `--no-record` | Do not write a run record or ledger entry. |
+| `-i, --inventory PATH` | Inventory file. |
+
+Behavior:
+
+- **Dry run** opens no socket. `shell`, `sync`, `fetch` and `package` print the
+  exact `ssh`/`rsync` argv; `pause` prints the question; registered variables
+  hold the placeholder `<dry-run>`. Nothing is recorded.
+- **Apply** first checks each host is reachable (an unreachable host is reported
+  and skipped; the others still run), then runs tasks in order.
+- A failing task **stops that host**; other hosts continue. `ignore_errors: true`
+  turns a failure into a warning.
+- A playbook containing `pause` runs one host at a time unless `--yes` is given,
+  even with `--forks`.
+- The summary gives one line per host — `ok`, `changed`, `failed`,
+  `unreachable`, or `planned` for a dry run — with task counts: `changed`,
+  `ran` (a `shell`/`local` that ran; whether it changed anything is unknown),
+  `ok`, `skipped`, `ignored`, `failed`.
+- An applied run writes `.local81/runs/<UTC-timestamp>-run/run.json` (mode
+  `0600`) and appends a `playbook_run` event to the audit ledger. The record
+  holds task names, types, statuses, return codes and seconds — never task
+  output. In a directory with no `.local81/`, records go to
+  `$XDG_STATE_HOME/local81/` instead.
+
+Task types, attributes and the expression language: [playbooks.md](playbooks.md).
+
+## `local81 exec`
+
+Run one shell command on many hosts. **Dry run unless `--apply`.**
+
+```bash
+local81 exec web --apply -- uptime
+local81 exec all --apply --become -- systemctl is-active ssh
+local81 exec 'db*' -- df -h /var        # dry run: shows the ssh command
+```
+
+| Option | Meaning |
+| --- | --- |
+| `PATTERN` | Hosts to run on (inventory required). |
+| `-- COMMAND` | Everything after `--` is the remote command, verbatim; its own flags are not parsed by Local-81. |
+| `--apply`, `--execute` | Actually run it. |
+| `--become` | Run under `sudo -n`. |
+| `--forks N` | Hosts at once. Default `5`. |
+| `-i, --inventory PATH` | Inventory file. |
+
+Output and exit codes are those of `run`. `exec` writes no run record.
+
+## `local81 keys`
+
+The control node's SSH key.
+
+```bash
+local81 keys ensure --execute                    # create an ed25519 key if absent
+local81 keys check                               # presence, permissions, agent
+local81 keys copy --hosts web1,web2 --execute    # authorize it with ssh-copy-id
+```
+
+| Option | Applies to | Meaning |
+| --- | --- | --- |
+| `--path PATH` | all | Private key path. Default: `[ssh].identity_file` from config, else `~/.ssh/id_ed25519`. |
+| `--type TYPE` | `ensure` | Key type for `ssh-keygen`. Default `ed25519`. |
+| `--comment TEXT` | `ensure` | Key comment. |
+| `--hosts CSV` | `copy` | Hosts to authorize the key on. |
+| `--hosts-file PATH` | `copy` | Hosts, one per line. |
+| `--execute` | `ensure`, `copy` | Do it; otherwise the action is only planned. |
+
+`ensure` never overwrites an existing key and fixes permissions to `0600`/`0644`.
+`copy` is the one step where a host's password is typed — by you, into
+`ssh-copy-id`, once per host.
+
+## `local81 onboard`
+
+Bring hosts to a usable state in one pass: key → `ssh-copy-id` → read-only
+uptime and tooling sweep → readiness report.
+
+```bash
+local81 onboard --hosts web1,web2            # plan + read-only sweep
+local81 onboard --hosts web1,web2 --execute  # also create/copy the key
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--hosts CSV` | Hosts to onboard. |
+| `--hosts-file PATH` | Hosts, one per line. |
+| `--path PATH` | Private key path (as for `keys`). |
+| `--type TYPE` | Key type. Default `ed25519`. |
+| `--connect-timeout SECONDS` | Per-host SSH connect timeout. Default `5`. |
+| `--execute` | Generate and copy keys; without it, plan and sweep only. |
 
 ## `local81 ca`
 
+SSH certificate authority: short-lived certificates instead of scattered keys.
+Background and the three-command setup: [ssh-access.md](ssh-access.md).
+
 ```bash
-local81 ca init   [--no-passphrase] [--execute]
-local81 ca trust  [PATTERN] [--execute]
-local81 ca sign   [--key PUB] [--principals CSV] [--validity +16h] [--id NAME] [--execute]
-local81 ca status [--cert PATH]
+local81 ca init --execute          # create the CA (asks for a passphrase)
+local81 ca trust all --execute     # hosts trust it
+local81 ca sign --execute          # certify your key for 16 hours
+local81 ca status                  # is my certificate still valid?
 ```
 
-SSH certificate authority for short-lived operator certificates. Planned unless
-`--execute`. See [ssh-access.md](ssh-access.md).
+| Option | Applies to | Meaning |
+| --- | --- | --- |
+| `--ca-dir DIR` | all | CA directory. Default `~/.config/local81/ca`. |
+| `--execute` | `init`, `trust`, `sign` | Do it; otherwise the action is only planned. |
+| `--no-passphrase` | `init` | Create the CA key without a passphrase. For automation; prints a warning. |
+| `PATTERN` | `trust` | Hosts that should trust the CA. Default `all`. |
+| `-i, --inventory PATH` | `trust`, `sign` | Inventory file. |
+| `--key PATH` | `sign` | Public key to certify. Default `~/.ssh/id_ed25519.pub`. |
+| `--principals CSV` | `sign` | Login users the certificate may be. Default: every `user` in the inventory. |
+| `--validity SPEC` | `sign` | `ssh-keygen -V` interval. Default `+16h`. Examples: `+1h`, `+52w`. |
+| `--id NAME` | `sign` | Identity written to the host's auth log at each login. Default `you@thishost`. |
+| `--cert PATH` | `status` | Certificate to inspect. Default `~/.ssh/id_ed25519-cert.pub`. |
+
+Behavior:
+
+- **`init`** writes `local81_user_ca` (mode `0600`) and `local81_user_ca.pub`.
+  If a CA exists it is left alone. Without `--no-passphrase` it needs a terminal
+  to ask for the passphrase and refuses without one.
+- **`trust`** runs on each host under `sudo -n`: writes the CA *public* key to
+  `/etc/ssh/local81_user_ca.pub` and
+  `/etc/ssh/sshd_config.d/50-local81-user-ca.conf`, runs `sshd -t`, reloads sshd
+  only if valid (otherwise removes the drop-in and reloads nothing), then
+  confirms with `sshd -T` that the CA is in effect. Re-running is a no-op.
+  `authorized_keys` is never touched. It stops with an explanation on a host
+  whose `sshd_config` does not include `sshd_config.d/`, or where another
+  `TrustedUserCAKeys` line takes precedence.
+- **`sign`** writes `<key>-cert.pub` beside the public key — where `ssh` looks
+  for it automatically — and prints its validity and principals.
+- **`status`** exits `0` only when a CA is present and the certificate is valid.
+
+---
+
+## `local81 audit`
+
+The tamper-evident ledger at `.local81/audit/ledger.jsonl`. Every applied
+deploy and playbook run appends one hash-chained entry. Details:
+[audit-ledger.md](audit-ledger.md).
+
+| Subcommand | Does | Options |
+| --- | --- | --- |
+| `verify` | Recompute the hash chain and Merkle root; report tampering. | `--hmac-key-ref REF` — secret reference for the HMAC signing key. |
+| `root` | Print the Merkle root, chain head and entry count. | |
+| `show` | Print recent entries. | `--limit N` (default `10`). |
+| `prove` | Emit and verify an inclusion proof for one entry. | `--run-id ID` or `--seq N`. |
+| `emit` | POST a signed receipt to a collector over HTTPS. | `--to URL`, `--dry-run` (print instead of send), `--hmac-key-ref REF`. |
+
+## `local81 ui`
+
+Render configuration for an external front end; the CLI stays the engine. See
+[ui-semaphore-n8n.md](ui-semaphore-n8n.md).
+
+| Subcommand | Does | Options |
+| --- | --- | --- |
+| `semaphore-render` | Semaphore project and template config (PostgreSQL 17, TLS). | `--db-host`, `--db-port` (5432), `--db-name` (semaphore), `--db-user` (semaphore), `--db-sslmode` (verify-full), `--db-password-ref REF`, `--key-custody local81\|vault\|semaphore`, `--accept-key-custody`, `--local81-bin`, `--out-dir`, `--catalog` |
+| `n8n-render` | One importable n8n workflow per catalog category. | `--catalog`, `--out-dir` |
+| `stack-render` | A runnable Semaphore + PostgreSQL stack, launcher page and fleet compose. | `--catalog`, `--db-password-ref REF`, `--out-dir` |
+
+Passwords are always secret references (`env://`, `bao://`, `delinea://`), never
+literals.
+
+---
 
 ## `local81 init`
 
@@ -477,6 +791,10 @@ Checks environment health and optionally validates a plan file schema.
 Exit code: `0` if all checks pass, `1` if any check is FAIL.
 
 ---
+
+### `doctor --fleet`
+
+`local81 doctor --fleet` also live-probes each configured host over read-only SSH: reachability plus `python3`, `rsync` and `sha256sum`.
 
 ## `local81 compliance report`
 

@@ -1,106 +1,81 @@
 # Local-81 quickstart
 
-Get a working Local-81 project up in under 10 minutes.
+From nothing to a run on a real host in about ten minutes. For the reasoning
+behind each step, read [learn.md](learn.md); for every option,
+[commands.md](commands.md).
 
-## 1. Enter the project
-```bash
-cd /path/to/your/project
-```
-
-## 2. Run guided setup
-```bash
-local81 init --guided
-```
-Answer the prompts for:
-- project name
-- scope name
-- source directory
-- remote target directory
-- servers
-- safety defaults
-
-Local-81 writes `.local81/config.ini`, mirrors it to `.local81/config.yaml`, and creates the local state folders for you.
-
-## 3. Check the environment
-```bash
-local81 doctor
-```
-If doctor reports warnings, read them before your first live deploy.
-
-## 4. Build a plan
-```bash
-local81 plan --summary
-```
-This shows what Local-81 found and how many deploy steps it intends to run.
-
-## 5. Run a safe first deploy
-For a bounded first pass, start with dry run mode:
-```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --dry-run --scope main
-```
-Then run the live deploy when the plan looks right:
-```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --fail-fast
-```
-
-## 6. Check status
-```bash
-local81 status
-```
-
-## 7. Useful follow-up commands
-Once the first plan/deploy path makes sense, these are the next commands worth learning:
+## 1. Install
 
 ```bash
-local81 history --limit 5
-local81 logs <run-id>
-local81 pull --scope main --dry-run
-local81 diag --hosts app01 --dry-run
-local81 db doctor
-local81 compliance report --scope access --no-include-passed
+git clone https://github.com/jimmershere/local81.git && cd local81
+python3 -m venv .venv && .venv/bin/pip install -e .
+ln -s "$PWD/.venv/bin/local81" ~/.local/bin/local81
+local81 --help
 ```
 
+Needs Python 3.12+, `ssh` and `rsync`. Hosts need `sshd`, `rsync` and a shell.
 
-## Optional: add database targets
-Add database targets to `.local81/config.ini` when you want Local-81 to check database readiness:
-
-```ini
-[database "app-sqlite"]
-engine = sqlite
-path = ./data/app.db
-
-[database "pg-prod"]
-engine = postgres17
-host = pg01.example.com
-database = app
-username_env = PGUSER
-password_env = PGPASSWORD
-backup_tool = barman
-```
-
-Then run:
+## 2. Create a project
 
 ```bash
-local81 db doctor
-local81 db tools --engine postgres17
+mkdir ~/ops && cd ~/ops
+local81 start --hosts web1.example.com,web2.example.com --user deploy
 ```
 
-## Optional: run a compliance check
-Start with the Local-81 access policy check before scanning larger paths:
+Writes `inventory.yml` and `playbooks/hello.yml`.
+
+## 3. Get access
 
 ```bash
-local81 compliance report --scope access --no-include-passed
+local81 keys ensure --execute                                   # create a key if you have none
+local81 keys copy --hosts web1.example.com,web2.example.com --execute
+local81 ping all
 ```
 
-Compliance checks are read-only. They report findings and recommendations; they do not certify the system or apply hardening changes.
+`ping` must say `reachable` for every host before you go on. If it does not, it
+tells you why and what to do. Hosts behind a bastion, or certificates instead of
+keys: [ssh-access.md](ssh-access.md).
+
+## 4. Dry run, then run
+
+```bash
+local81 run playbooks/hello.yml            # prints the exact commands; connects to nothing
+local81 run playbooks/hello.yml --apply
+```
+
+## 5. Write your own playbook
+
+Copy `playbooks/hello.yml`, change the tasks, then:
+
+```bash
+local81 lint playbooks/mine.yml
+local81 run  playbooks/mine.yml --limit web1 --apply     # one host first
+local81 run  playbooks/mine.yml --apply
+```
+
+Task types and examples: [playbooks.md](playbooks.md).
+
+## 6. See what happened
+
+```bash
+local81 history --limit 5      # recent runs
+local81 audit verify           # the run log has not been edited
+```
 
 ## Good first habits
-- keep `--fail-fast` on for early rollouts
-- use `--dry-run` before touching production
-- review plan summaries before deploy
-- keep source and target paths explicit
 
-## If you get stuck
-Start with:
-- `local81 doctor`
-- `docs/troubleshooting.md`
+- Read the dry run before adding `--apply`.
+- Use `--limit` to try one host before all of them.
+- Treat every `delete: true` in a `sync` as dangerous: it removes files on the
+  target that are missing from the source. `lint` points at each one.
+- Keep playbooks in git.
+
+## Next
+
+| To… | Read |
+| --- | --- |
+| reach hosts through a jump server, or use certificates | [ssh-access.md](ssh-access.md) |
+| run a playbook on a timer | [scheduling.md](scheduling.md) |
+| deploy files with drift detection and rollback | [first-deploy-walkthrough.md](first-deploy-walkthrough.md) |
+| check databases or hardening | [commands.md](commands.md) (`db`, `compliance`) |
+| fix a problem | [troubleshooting.md](troubleshooting.md) |
