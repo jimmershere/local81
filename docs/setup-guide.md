@@ -1,167 +1,113 @@
 # Local-81 setup guide
 
-This guide walks a new operator from zero to a usable Phase 1 setup.
+How to set Local-81 up properly for regular use: where it runs, where its files
+live, how access is arranged, and how unattended runs work. For a first try, the
+[quickstart](quickstart.md) is shorter.
 
-## What Local-81 needs
-Local-81 is a textual deployment helper. For Phase 1, it helps you:
-- create a project config
-- inspect readiness
-- generate a deploy plan
-- run a bounded deploy
-- review the latest result
+## The control node
 
-## Before you start
-Make sure these tools are available on the machine running Local-81:
-- bash
-- python3
-- ssh
-- rsync
-- find
-- sha256sum
+Local-81 runs on one machine — the **control node** — and reaches every other
+host over SSH. Nothing is installed on the hosts.
 
-## Project layout
-Local-81 stores project-local files under `.local81/`:
-- `config.ini` for the current runtime configuration
-- `config.yaml` as a human-friendly mirror of the guided setup output
-- `state/` for per-scope state
-- `plans/` for generated plans
-- `runs/` for deploy records
-- `logs/` for future diagnostics
+| Machine | Needs |
+| --- | --- |
+| Control node | Python 3.12+, `ssh`, `rsync`. Plan-based deploys also need `bash`, `find`, `sha256sum`. |
+| Each host | `sshd`, `rsync`, a POSIX shell. `sudo` without a password for tasks that use `become`. |
 
-## Recommended first-time setup
-### Step 1: move into the source project
-```bash
-cd /path/to/project
-```
+A jump server (bastion) makes a good control node: it already reaches everything.
 
-### Step 2: create the config with guided setup
-```bash
-local81 init --guided
-```
-The guided flow is the easiest front door. It asks one decision at a time, covers hosts / rsync / backups, and shows a config preview before writing anything.
+## Install
 
-### Step 3: read the preview carefully
-Double-check:
-- source directory
-- target directory
-- server list
-- backup settings
-- parallelism
-
-If anything looks off, choose `edit` and run through the interview again.
-
-### Step 4: run environment checks
-```bash
-local81 doctor
-```
-Warnings are not always blockers, but failures usually are.
-
-### Step 5: generate the first deploy plan
-```bash
-local81 plan --summary
-```
-This gives you a readable summary instead of a raw JSON dump.
-
-### Step 6: do a dry run deploy
-```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --dry-run
-```
-Dry run mode is the safest way to verify the path before a live push.
-
-### Step 7: run the live deploy
-```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --fail-fast
-```
-
-### Step 8: confirm the result
-```bash
-local81 status
-```
-
-## Legacy config import
-If you already have an older settings file:
-```bash
-local81 init --import ./settings.cfg
-```
-Local-81 converts it into `.local81/config.ini` and creates the expected local directories. Guided setup also writes `.local81/config.yaml` for easier human review.
-
-## Operator guidance
-For early rollouts:
-- prefer one scope first
-- keep worker count low
-- keep backups enabled
-- use dry runs generously
-- review the run record in `.local81/runs/`
-
-## After the first deploy path works
-The next operator commands to learn are:
-- `local81 history --limit 5`
-- `local81 logs <run-id>`
-- `local81 pull --scope main --dry-run`
-- `local81 diag --hosts app01 --dry-run`
-- `local81 db doctor`
-- `local81 compliance report --scope access --no-include-passed`
-
-
-## Database operations setup
-For database checks, add one or more `[database "NAME"]` sections to `.local81/config.ini`.
-
-SQLite targets can be checked locally with Python stdlib only:
-
-```ini
-[database "local-cache"]
-engine = sqlite
-path = ./data/cache.db
-```
-
-Oracle and PostgreSQL targets are managed through external CLI discovery and redacted command plans:
-
-```ini
-[database "oracle-prod"]
-engine = oracle19c
-service_name = ORCLPDB1
-connect_env = ORACLE_CONNECT
-password_env = ORACLE_PASSWORD
-backup_tool = rman
-audit_profile = unified-auditing
-
-[database "pg-prod"]
-engine = postgres17
-host = pg01.example.com
-port = 5432
-database = app
-username_env = PGUSER
-password_env = PGPASSWORD
-backup_tool = barman
-monitoring_tool = postgres_exporter
-```
-
-Use `local81 db doctor` and `local81 db tools` before any backup work. Backup and maintenance actions remain dry-run/planned unless you pass `--execute`.
-
-## Compliance checks setup
-Start with the Local-81 access-policy scanner:
+From source:
 
 ```bash
-local81 compliance report --scope access --no-include-passed
+git clone https://github.com/jimmershere/local81.git && cd local81
+python3 -m venv .venv && .venv/bin/pip install -e .
+ln -s "$PWD/.venv/bin/local81" ~/.local/bin/local81
 ```
 
-For project or host scans, add a `[compliance]` section to set defaults:
+Packages (`.deb`, `.rpm`) and a single-file zipapp for networks without `pip`
+are built from `packaging/`; see the README there.
 
-```ini
-[compliance]
-profile = cms-ars-5.1
-root = .
-scope = all
-fail_on = high
-report_dir = .local81/compliance
-include_passed = false
+## Where things live
+
+| Path | What | Keep in git? |
+| --- | --- | --- |
+| `inventory.yml` | Hosts, groups, how to reach them | yes |
+| `playbooks/*.yml` | Your runbooks | yes |
+| `.local81/runs/` | One record per applied run | no |
+| `.local81/audit/ledger.jsonl` | Hash-chained audit ledger | no (back it up) |
+| `.local81/config.ini` | Plan/deploy configuration, if you use plans | yes |
+| `~/.config/local81/inventory.yml` | A personal inventory used from any directory | — |
+| `~/.config/local81/ca/` | The SSH certificate authority, if you use one | never |
+| `~/.local/state/local81/` | Run records for runs made outside a project | — |
+
+A project is just a directory holding `inventory.yml` and `playbooks/`. Run
+`local81` from inside it. `.local81/` is created on the first applied run and is
+owner-only (`0700` directories, `0600` files).
+
+## Set up access
+
+Choose one; details for each are in [ssh-access.md](ssh-access.md).
+
+1. **A key** — `local81 keys ensure --execute`, then
+   `local81 keys copy --hosts … --execute`.
+2. **A key through a jump server** — add `jump: bastion` to the inventory.
+3. **Certificates** — `local81 ca init`, `local81 ca trust all`,
+   `local81 ca sign`, each with `--execute`.
+
+Finish with `local81 ping all`. Every host should report `reachable`, and
+`passwordless sudo: yes` if your playbooks use `become`.
+
+### Passwordless sudo
+
+Local-81 never types a password. For `become: true` to work, on each host:
+
+```bash
+echo 'deploy ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/90-local81-deploy
+sudo chmod 0440 /etc/sudoers.d/90-local81-deploy
 ```
 
-Compliance commands are read-only. They emit findings and manual remediation guidance, but do not apply settings, restart services, install packages, or certify compliance.
+Narrow `ALL` to specific commands where you can. When this is missing, the
+failing task prints these lines with the right user name filled in.
 
-## When something feels wrong
-Do not guess. Use:
-- `local81 doctor`
-- `local81 status`
-- the most recent `.local81/runs/*/run.json`
-- `docs/troubleshooting.md`
+### Host keys
+
+Host-key checking is strict by default. Before the first run, on a network you
+trust, record each host's key and check the fingerprint against the host itself:
+
+```bash
+ssh-keyscan -H web1.example.com >> ~/.ssh/known_hosts
+```
+
+## Unattended runs
+
+A scheduled run has no terminal, so:
+
+- pass `--apply --yes` (`--yes` answers `pause` tasks; without it the run refuses);
+- add `--quiet` if you only want the exit code;
+- use a key, or a certificate signed with a long `--validity` — the default
+  16-hour certificate will have expired by the next night.
+
+```bash
+local81 schedule add nightly-audit \
+  --command "local81 run playbooks/audit.yml --apply --yes" --on-calendar "*-*-* 03:00:00"
+```
+
+`schedule` renders systemd units for you to install; see [scheduling.md](scheduling.md).
+The run exits non-zero if any host failed, so the unit shows as failed.
+
+## Using plans as well
+
+Playbooks and plan-based deploys share the same project directory and audit
+ledger. To add plans: `local81 init --guided`, then follow
+[first-deploy-walkthrough.md](first-deploy-walkthrough.md). Guided setup writes
+`.local81/config.ini` and a readable `.local81/config.yaml` mirror.
+
+## Checklist
+
+- [ ] `local81 hosts` lists every host with the route you expect
+- [ ] `local81 ping all` reports every host reachable
+- [ ] `local81 lint playbooks/*.yml` passes
+- [ ] a dry run of each playbook has been read
+- [ ] `inventory.yml` and `playbooks/` are in git; `.local81/` and the CA are not

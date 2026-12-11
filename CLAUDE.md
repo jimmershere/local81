@@ -15,6 +15,11 @@ A control node runs `local81`; target hosts only need `sshd`, `python3`, `rsync`
 - `src/local81/commands/` — one module per command group: `init`, `doctor`,
   `plan`, `deploy`, `pull`, `pull_logs`, `diag`, `db`, `compliance`, `history`,
   `logs`, `status`, `profiles`, `hooks`, `diff`, `guided`.
+- `src/local81/playbook/` — playbooks: `template.py` (strict `{{ }}` expressions),
+  `inventory.py` (hosts, groups, jump/certificate SSH routing), `engine.py`
+  (lint + runner). Commands: `playbook` (`run`/`lint`/`hosts`/`exec`/`ping`),
+  `ca` (SSH certificate authority), `start` (scaffold). Playbook runs are dry-run
+  unless `--apply` (alias `--execute`).
 - `src/local81/db/` — DB readiness/diag/backup for Oracle 19c, Postgres 17, SQLite.
 - `src/local81/compliance/` — read-only NIST/CMS-themed hardening scanners.
 - `src/local81/{config,state,models,runner,paths,policy,plan_integrity,...}.py` —

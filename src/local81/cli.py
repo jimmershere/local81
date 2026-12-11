@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from .commands.audit import run_audit
+from .commands.ca import DEFAULT_VALIDITY, run_ca
 from .commands.compliance import run_compliance
 from .commands.db import run_db
 from .commands.deploy import run_deploy
@@ -20,17 +21,29 @@ from .commands.logs import run_logs
 from .commands.scan import run_scan
 from .commands.onboard import run_onboard
 from .commands.plan import run_plan
+from .commands.playbook import run_exec, run_hosts, run_lint, run_ping, run_playbook
 from .commands.profiles import run_profile_create, run_profiles
 from .commands.pull import run_pull
 from .commands.pull_logs import run_pull_logs
 from .commands.rollback import run_rollback
 from .commands.schedule import run_schedule
+from .commands.start import run_start
 from .commands.status import run_status
 from .commands.ui import run_ui
 
 def print_command_reference() -> None:
     print(
         """Usage:
+  Playbooks and ad-hoc work (start here — docs/learn.md):
+  local81 start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate]
+  local81 ping [PATTERN]
+  local81 run PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes]
+  local81 lint PLAYBOOK...
+  local81 hosts [PLAYBOOK]
+  local81 exec PATTERN [--apply] [--become] -- COMMAND
+  local81 ca <init|trust|sign|status> [--execute]
+
+  Deploy control plane:
   local81 init [--import PATH] [--force] [--project NAME] [--guided]
   local81 doctor [--plan PATH] [--fleet]
   local81 keys <ensure|check|copy> [--path PATH] [--hosts CSV] [--hosts-file PATH] [--execute]
@@ -65,6 +78,76 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--profile", default=None, help="Apply a profile overlay from .local81/profiles/ when the command supports it.")
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    inv_help = "Inventory file (default: $LOCAL81_INVENTORY, ./inventory.yml, .local81/inventory.yml, ~/.config/local81/inventory.yml)."
+
+    start = sub.add_parser("start", help="Scaffold a starter inventory.yml and a first read-only playbook.")
+    start.add_argument("--hosts", help="Comma-separated hosts to put in the inventory.")
+    start.add_argument("--user", help="Login user on the hosts (default: you).")
+    start.add_argument("--jump", help="Reach every host through this jump server ([user@]host[:port]).")
+    start.add_argument("--certificate", action="store_true", help="Authenticate with an SSH certificate (see: local81 ca).")
+    start.add_argument("--dir", dest="directory", default=".", help="Where to write (default: current directory).")
+
+    ping = sub.add_parser("ping", help="Connect to hosts exactly as a playbook would, and explain any failure.")
+    ping.add_argument("pattern", nargs="?", default="all", help="Host, group, glob, comma list, or 'all'.")
+    ping.add_argument("-i", "--inventory", help=inv_help)
+    ping.add_argument("--forks", type=int, default=5)
+
+    run = sub.add_parser("run", help="Run a playbook. DRY RUN unless --apply.")
+    run.add_argument("playbook")
+    run.add_argument("-i", "--inventory", help=inv_help)
+    run.add_argument("--apply", "--execute", dest="apply", action="store_true", help="Actually contact the hosts and execute.")
+    run.add_argument("--check", dest="apply", action="store_false", help="Explicit dry run (the default).")
+    run.add_argument("--limit", "--host", dest="limit", help="Only these hosts (name, group, glob or comma list).")
+    run.add_argument("--var", action="append", default=[], metavar="K=V", help="Set or override a variable (repeatable).")
+    run.add_argument("--forks", type=int, default=1, help="Hosts to run at once (default 1: readable, in order).")
+    run.add_argument("-y", "--yes", action="store_true", help="Never prompt: auto-answer `pause` gates.")
+    run.add_argument("-q", "--quiet", action="store_true")
+    run.add_argument("--no-record", action="store_true", help="Do not write a run record or ledger entry.")
+
+    lint = sub.add_parser("lint", help="Validate playbooks: structure, hosts and every {{ expression }}.")
+    lint.add_argument("playbooks", nargs="+")
+    lint.add_argument("-i", "--inventory", help=inv_help)
+
+    hosts_cmd = sub.add_parser("hosts", help="List the hosts a playbook targets (or the whole inventory) and how each is reached.")
+    hosts_cmd.add_argument("playbook", nargs="?")
+    hosts_cmd.add_argument("-i", "--inventory", help=inv_help)
+    hosts_cmd.add_argument("--limit", help="Only these hosts.")
+    hosts_cmd.add_argument("--var", action="append", default=[], metavar="K=V")
+
+    exec_cmd = sub.add_parser("exec", help="Run one shell command on many hosts. DRY RUN unless --apply.")
+    exec_cmd.add_argument("pattern", help="Host, group, glob, comma list, or 'all'.")
+    exec_cmd.add_argument("remote_command", nargs="*", help="-- COMMAND ...")
+    exec_cmd.add_argument("-i", "--inventory", help=inv_help)
+    exec_cmd.add_argument("--apply", "--execute", dest="apply", action="store_true")
+    exec_cmd.add_argument("--become", action="store_true", help="Run under sudo -n.")
+    exec_cmd.add_argument("--forks", type=int, default=5)
+
+    ca = sub.add_parser("ca", help="SSH certificate authority: short-lived certificates instead of scattered keys.")
+    ca_sub = ca.add_subparsers(dest="ca_command", required=True)
+    for ca_command, ca_help in (
+        ("init", "Create the CA keypair on this (control/jump) node."),
+        ("trust", "Make hosts trust the CA (sshd drop-in, validated, reversible)."),
+        ("sign", "Issue a certificate for a public key."),
+        ("status", "Show the CA fingerprint and a certificate's validity."),
+    ):
+        cp = ca_sub.add_parser(ca_command, help=ca_help)
+        cp.add_argument("--ca-dir", help="CA directory (default: ~/.config/local81/ca).")
+        if ca_command != "status":
+            cp.add_argument("--execute", action="store_true", help="Apply; without it the action is only planned.")
+        if ca_command == "init":
+            cp.add_argument("--no-passphrase", action="store_true", help="Create the CA key without a passphrase (automation only).")
+        if ca_command == "trust":
+            cp.add_argument("pattern", nargs="?", default="all")
+        if ca_command in ("trust", "sign"):
+            cp.add_argument("-i", "--inventory", help=inv_help)
+        if ca_command == "sign":
+            cp.add_argument("--key", dest="pubkey", help="Public key to certify (default: ~/.ssh/id_ed25519.pub).")
+            cp.add_argument("--principals", help="Login users the certificate may be (default: every user in the inventory).")
+            cp.add_argument("--validity", default=DEFAULT_VALIDITY, help="ssh-keygen -V interval (default %(default)s; e.g. +1h, +52w).")
+            cp.add_argument("--id", dest="identity", help="Identity recorded in the host's auth log (default: you@thishost).")
+        if ca_command == "status":
+            cp.add_argument("--cert", help="Certificate to inspect (default: ~/.ssh/id_ed25519-cert.pub).")
 
     init = sub.add_parser("init", help="Create or import a .local81 project config.")
     init.add_argument("--import", dest="import_path", default=None)
@@ -316,7 +399,36 @@ def main() -> int:
         print_command_reference()
         return 0
     parser = build_parser()
-    args = parser.parse_args()
+    argv = sys.argv[1:]
+    exec_tail: list[str] = []
+    if "--" in argv and "exec" in argv[:argv.index("--")]:
+        # `exec PATTERN [flags] -- COMMAND ...`: everything after `--` is the
+        # remote command verbatim, so its own flags (df -h) are never parsed here.
+        split = argv.index("--")
+        argv, exec_tail = argv[:split], argv[split + 1:]
+    args = parser.parse_args(argv)
+    if args.command == "start":
+        return run_start(hosts=args.hosts, user=args.user, jump=args.jump, certificate=args.certificate, directory=args.directory)
+    if args.command == "ping":
+        return run_ping(args.pattern, inventory=args.inventory, forks=args.forks)
+    if args.command == "run":
+        return run_playbook(args.playbook, inventory=args.inventory, cli_vars=args.var, limit=args.limit,
+                            apply_mode=args.apply, assume_yes=args.yes, forks=args.forks, quiet=args.quiet,
+                            record=not args.no_record)
+    if args.command == "lint":
+        return run_lint(args.playbooks, inventory=args.inventory)
+    if args.command == "hosts":
+        return run_hosts(args.playbook, inventory=args.inventory, cli_vars=args.var, limit=args.limit)
+    if args.command == "exec":
+        command = exec_tail or args.remote_command
+        return run_exec(args.pattern, command, inventory=args.inventory, become=args.become,
+                        apply_mode=args.apply, forks=args.forks)
+    if args.command == "ca":
+        return run_ca(args.ca_command, ca_dir=args.ca_dir, pattern=getattr(args, "pattern", "all"),
+                      pubkey=getattr(args, "pubkey", None), principals=getattr(args, "principals", None),
+                      validity=getattr(args, "validity", DEFAULT_VALIDITY), identity=getattr(args, "identity", None),
+                      cert=getattr(args, "cert", None), inventory=getattr(args, "inventory", None),
+                      no_passphrase=getattr(args, "no_passphrase", False), execute=getattr(args, "execute", False))
     if args.command == "init":
         if args.guided:
             return run_guided(force=args.force)

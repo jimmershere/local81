@@ -1,48 +1,62 @@
 # When to use Local-81
 
-Use Local-81 when you want a lean, operator-readable deployment and runbook control plane for file sync, plan-first deploys, history, diagnostics, and repeatable shell-oriented workflows.
+Use Local-81 when you want to run work on a handful to a few hundred hosts over
+SSH, read exactly what will happen first, and have a record afterwards — without
+installing or learning a platform.
 
 ## Good fit
-- small to medium deployment workflows
-- rsync/ssh-based releases
-- environments where operators want to inspect plans before running them
-- teams that value explicit artifacts like plans, runs, and logs
-- runbook-style deploys where readability matters as much as automation
-- situations where you want a Python control plane with simple operational behavior
 
-## Especially useful for
-- internal apps
-- multi-host file deployments
-- repeatable config or content pushes
-- guided setup for technicians who need a bounded first path
-- pull-back workflows for logs or reverse sync
-- remote diagnostics against known hosts
+- runbooks: sync some files, run commands, check the result, report
+- releases over rsync/SSH, with a human confirmation step where it matters
+- hosts behind a jump server
+- teams that want access to expire by itself (SSH certificates)
+- environments where every run must be provable later (audit ledger)
+- file deployments that need drift detection, convergence and rollback (plans)
+- air-gapped networks: one dependency, and a single-file build without `pip`
 
 ## Not the best fit
-- giant platform orchestration with deep cloud-native control loops
-- fully event-driven infra automation at massive scale
-- teams that already need a heavyweight platform and all of its complexity
-- browser/UI-first users who never want to touch a shell
+
+- configuration management with hundreds of resource types — there are seven
+  task types and no module ecosystem, on purpose
+- playbooks that need loops, roles, handlers or templated config files
+- hosts that are not reachable by SSH (Windows without OpenSSH, network gear)
+- package management beyond `apt` (`package` is Debian/Ubuntu only; use `shell`
+  elsewhere)
+- event-driven or pull-based automation: Local-81 only pushes, when you run it
+- people who never want to touch a shell (a Semaphore front end can be rendered,
+  but the CLI is the product)
+
+## Compared with Ansible
+
+| | Local-81 | Ansible |
+| --- | --- | --- |
+| Default mode | dry run; `--apply` to execute | execute; `--check` to dry-run |
+| On the target | shell, rsync, sshd | Python |
+| Surface to learn | seven task types | thousands of modules |
+| Templating | small strict expressions; undefined is an error | full Jinja2 |
+| Unreachable host | `ping` says why and how to fix it | `UNREACHABLE!` and the ssh error |
+| Jump server | `jump: bastion` | `ansible_ssh_common_args` |
+| Certificates | built in: `local81 ca` | bring your own |
+| Run record | hash-chained ledger, built in | callback plugins or AWX |
+| Roles, loops, handlers, modules, Windows | no | yes |
+
+If the right-hand column's last row is what you need, use Ansible.
 
 ## Decision test
-Local-81 is probably a good fit if you want:
-- a plan before a deploy
-- shell-friendly, auditable behavior
-- simple artifacts on disk
-- low ceremony
-- the ability to debug what happened without guessing
+
+Local-81 is probably right if all of these are true:
+
+- your hosts speak SSH
+- your work reads naturally as a short list of steps
+- you would rather read a dry run than trust a tool
+- you want low ceremony and files you can grep
 
 ## First commands to try
+
 ```bash
-local81 init --guided
-local81 doctor
-local81 plan --summary
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --dry-run --scope main
+local81 start --hosts HOST1,HOST2
+local81 ping all
+local81 run playbooks/hello.yml
 ```
 
-## Related docs
-- `README.md`
-- `docs/quickstart.md`
-- `docs/setup-guide.md`
-- `docs/commands.md`
-- `docs/troubleshooting.md`
+See [learn.md](learn.md).
