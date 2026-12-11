@@ -3,9 +3,9 @@ from __future__ import annotations
 from argparse import Namespace
 from pathlib import Path
 
-from local81.commands.schedule import run_schedule
-from local81.paths import build_paths
-from local81.scheduling import ScheduleStore
+from shiftmule.commands.schedule import run_schedule
+from shiftmule.paths import build_paths
+from shiftmule.scheduling import ScheduleStore
 
 
 def _args(monkeypatch, tmp_path: Path, **kw) -> Namespace:
@@ -28,7 +28,7 @@ def test_add_then_list_then_remove(monkeypatch, tmp_path: Path, capsys) -> None:
         monkeypatch, tmp_path,
         schedule_command="add",
         name="nightly",
-        command_str="local81 deploy --latest --execute",
+        command_str="shiftmule deploy --latest --execute",
         on_calendar="*-*-* 02:00:00",
         notify_url="https://n8n.example/hook",
     ))

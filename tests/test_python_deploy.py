@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from local81.commands.deploy import _resolve_plan_path, parse_hosts_file, run_check, run_deploy
+from shiftmule.commands.deploy import _resolve_plan_path, parse_hosts_file, run_check, run_deploy
 
 
 def _sha256(text: str) -> str:
@@ -24,7 +24,7 @@ def _write_v2_file_plan(path: Path, *, target: Path, sha256: str, cmd: str,
         "remote_path": str(target),
     }
     payload = {
-        "schema": "local81.plan.v2",
+        "schema": "shiftmule.plan.v2",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "v2p1",
@@ -45,7 +45,7 @@ def _write_plan(path: Path, *, cmd: str = 'printf ok', rollback: bool = False,
     if rollback:
         step["rollback"] = {"cmd": "printf rollback"}
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "p1",
@@ -66,7 +66,7 @@ def _write_multi_host_plan(path: Path, hosts: list[str]) -> None:
             "cmd": "printf ok",
         })
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "multi1",
@@ -87,7 +87,7 @@ def _write_hosts_file(path: Path, hosts: list[tuple[str, str, str]]) -> None:
 # ---------------------------------------------------------------------------
 
 def test_resolve_latest_plan_path(tmp_path: Path) -> None:
-    plans_dir = tmp_path / ".local81" / "plans"
+    plans_dir = tmp_path / ".shiftmule" / "plans"
     plans_dir.mkdir(parents=True)
     older = plans_dir / "20260430T010101Z-aaaa1111.plan.json"
     newer = plans_dir / "20260501T020202Z-bbbb2222.plan.json"
@@ -114,7 +114,7 @@ def test_run_deploy_dry_run_writes_run_record_but_not_state(tmp_path: Path, monk
 
     assert rc == 0
     assert "dry run" in out
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     assert len(run_files) == 1
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert run["dry_run"] is True
@@ -122,13 +122,13 @@ def test_run_deploy_dry_run_writes_run_record_but_not_state(tmp_path: Path, monk
     assert (run_files[0].parent / "run.log").exists()
     # The defining assertion: no scope state file is written by a dry run, so
     # last_success is never poisoned.
-    assert not (tmp_path / ".local81" / "state" / "web.json").exists()
+    assert not (tmp_path / ".shiftmule" / "state" / "web.json").exists()
 
 
 def test_run_record_persists_reversibility(tmp_path: Path, monkeypatch, capsys) -> None:
     """A step with a recorded rollback cmd is marked reversible in run.json.
 
-    This is what makes after-the-fact `local81 rollback <run-id>` possible: the
+    This is what makes after-the-fact `shiftmule rollback <run-id>` possible: the
     run manifest must carry the per-step rollback block, not just the on-failure
     replay path.
     """
@@ -139,7 +139,7 @@ def test_run_record_persists_reversibility(tmp_path: Path, monkeypatch, capsys) 
     rc = run_deploy(plan=str(plan_path), scope="web", dry_run=True)
     capsys.readouterr()
     assert rc == 0
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     step = run["steps"][0]
     assert step["reversible"] is True
@@ -154,7 +154,7 @@ def test_run_record_marks_non_reversible_step(tmp_path: Path, monkeypatch, capsy
     rc = run_deploy(plan=str(plan_path), scope="web", dry_run=True)
     capsys.readouterr()
     assert rc == 0
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     step = run["steps"][0]
     assert step["reversible"] is False
@@ -174,13 +174,13 @@ def test_dry_run_then_real_deploy_still_ships_files(tmp_path: Path, monkeypatch,
     # 1) Preview with a dry run. Must not write state.
     assert run_deploy(plan=str(plan_path), scope="web", dry_run=True) == 0
     capsys.readouterr()
-    assert not (tmp_path / ".local81" / "state" / "web.json").exists()
+    assert not (tmp_path / ".shiftmule" / "state" / "web.json").exists()
 
     # 2) Now deploy for real. State is written with a real last_success.
     rc = run_deploy(plan=str(plan_path), scope="web", dry_run=False)
     capsys.readouterr()
     assert rc == 0
-    state_path = tmp_path / ".local81" / "state" / "web.json"
+    state_path = tmp_path / ".shiftmule" / "state" / "web.json"
     assert state_path.exists()
     state = json.loads(state_path.read_text(encoding="utf-8"))
     assert state["last_plan_id"] == "p1"
@@ -198,7 +198,7 @@ def test_failed_real_deploy_does_not_stamp_last_success(tmp_path: Path, monkeypa
     capsys.readouterr()
 
     assert rc == 3
-    assert not (tmp_path / ".local81" / "state" / "web.json").exists()
+    assert not (tmp_path / ".shiftmule" / "state" / "web.json").exists()
 
 
 def test_run_deploy_failure_records_stderr(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -211,11 +211,11 @@ def test_run_deploy_failure_records_stderr(tmp_path: Path, monkeypatch, capsys) 
 
     assert rc == 7
     assert "broken" in out
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert run["rc"] == 7
     assert run["steps"][0]["stderr"] == "broken"
-    assert not (tmp_path / ".local81" / "state" / "web.json").exists()
+    assert not (tmp_path / ".shiftmule" / "state" / "web.json").exists()
 
 
 def test_run_deploy_missing_scope_is_friendly(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -256,14 +256,14 @@ def test_run_deploy_skips_converged_op_step(tmp_path: Path, monkeypatch, capsys)
 
     assert rc == 0
     assert not sentinel.exists(), "converged step must not execute its command"
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     step_rec = run["steps"][0]
     assert step_rec["action"] == "none"
     assert step_rec["converged"] is True
     assert step_rec["rc"] == 0
     # A converged file.synced step ships nothing, so the deployed-files count is 0.
-    state = json.loads((tmp_path / ".local81" / "state" / "web.json").read_text(encoding="utf-8"))
+    state = json.loads((tmp_path / ".shiftmule" / "state" / "web.json").read_text(encoding="utf-8"))
     assert state["files_last_deployed_count"] == 0
 
 
@@ -283,12 +283,12 @@ def test_run_deploy_runs_drifted_op_step(tmp_path: Path, monkeypatch, capsys) ->
 
     assert rc == 0
     assert target.read_text(encoding="utf-8") == desired
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     step_rec = run["steps"][0]
     assert step_rec["action"] == "update"
     assert not step_rec.get("converged")
-    state = json.loads((tmp_path / ".local81" / "state" / "web.json").read_text(encoding="utf-8"))
+    state = json.loads((tmp_path / ".shiftmule" / "state" / "web.json").read_text(encoding="utf-8"))
     assert state["files_last_deployed_count"] == 1
 
 
@@ -394,18 +394,18 @@ def test_check_warns_for_missing_config_fingerprint(tmp_path: Path, monkeypatch,
 
 def test_check_warns_for_stale_config_fingerprint(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    config_dir = tmp_path / ".local81"
+    config_dir = tmp_path / ".shiftmule"
     config_dir.mkdir()
     (config_dir / "config.ini").write_text(
-        "[local81]\n"
+        "[shiftmule]\n"
         "version = 0.1\n"
         "project = test\n"
         "default_scope = web\n"
-        "state_dir = .local81/state\n"
-        "plans_dir = .local81/plans\n"
-        "runs_dir = .local81/runs\n"
-        "logs_dir = .local81/logs\n"
-        "lock_file = .local81/local81.lock\n"
+        "state_dir = .shiftmule/state\n"
+        "plans_dir = .shiftmule/plans\n"
+        "runs_dir = .shiftmule/runs\n"
+        "logs_dir = .shiftmule/logs\n"
+        "lock_file = .shiftmule/shiftmule.lock\n"
         "require_plan_for_deploy = true\n"
         "fail_fast = true\n"
         "max_parallel = 1\n"
@@ -423,7 +423,7 @@ def test_check_warns_for_stale_config_fingerprint(tmp_path: Path, monkeypatch, c
         "remote_mkdir = true\n"
         "dry_run_default = false\n"
         "log_hosts =\n"
-        "log_dest_dir = .local81/pulled-logs\n"
+        "log_dest_dir = .shiftmule/pulled-logs\n"
         "jboss_log_path =\n"
         "apache_log_path =\n"
         "\n"
@@ -449,7 +449,7 @@ def test_check_warns_for_stale_config_fingerprint(tmp_path: Path, monkeypatch, c
     )
     plan_path = tmp_path / "plan.json"
     _write_plan(plan_path, extra={
-        "local81_version": "0.1",
+        "shiftmule_version": "0.1",
         "created_at": "2026-01-01T00:00:00Z",
         "config_fingerprint": "sha256:" + ("0" * 64),
     })
@@ -458,12 +458,12 @@ def test_check_warns_for_stale_config_fingerprint(tmp_path: Path, monkeypatch, c
     out = capsys.readouterr().out
 
     assert rc == 0
-    assert "[warn] plan config_fingerprint does not match current config .local81/config.ini" in out
+    assert "[warn] plan config_fingerprint does not match current config .shiftmule/config.ini" in out
 
 
 def test_check_latest_plan(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    plans_dir = tmp_path / ".local81" / "plans"
+    plans_dir = tmp_path / ".shiftmule" / "plans"
     plans_dir.mkdir(parents=True)
     plan_path = plans_dir / "20260501T020202Z-p1.plan.json"
     _write_plan(plan_path)
@@ -472,7 +472,7 @@ def test_check_latest_plan(tmp_path: Path, monkeypatch, capsys) -> None:
     out = capsys.readouterr().out
 
     assert rc == 0
-    assert ".local81/plans/20260501T020202Z-p1.plan.json" in out
+    assert ".shiftmule/plans/20260501T020202Z-p1.plan.json" in out
 
 
 def test_check_missing_plan(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -507,7 +507,7 @@ def test_check_wrong_kind(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
     p = tmp_path / "wrong.json"
     p.write_text(json.dumps({
-        "kind": "report", "mode": "deploy", "schema": "local81.plan.v0.1",
+        "kind": "report", "mode": "deploy", "schema": "shiftmule.plan.v0.1",
         "plan_id": "x", "scopes": [],
     }), encoding="utf-8")
     rc = run_check(plan=str(p))
@@ -567,7 +567,7 @@ def test_deploy_dry_run_creates_run_record(tmp_path: Path, monkeypatch, capsys) 
     _write_plan(plan_path)
     rc = run_deploy(plan=str(plan_path), dry_run=True)
     assert rc == 0
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     assert len(run_files) == 1
     data = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert data["dry_run"] is True
@@ -576,7 +576,7 @@ def test_deploy_dry_run_creates_run_record(tmp_path: Path, monkeypatch, capsys) 
 
 def test_deploy_latest_plan_file(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    plans_dir = tmp_path / ".local81" / "plans"
+    plans_dir = tmp_path / ".shiftmule" / "plans"
     plans_dir.mkdir(parents=True)
     older = plans_dir / "20260430T010101Z-old.plan.json"
     newer = plans_dir / "20260501T020202Z-new.plan.json"
@@ -587,7 +587,7 @@ def test_deploy_latest_plan_file(tmp_path: Path, monkeypatch, capsys) -> None:
     out = capsys.readouterr().out
 
     assert rc == 0
-    assert ".local81/plans/20260501T020202Z-new.plan.json" in out
+    assert ".shiftmule/plans/20260501T020202Z-new.plan.json" in out
 
 
 def test_deploy_missing_plan_file(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -628,7 +628,7 @@ def test_deploy_multi_host_sequential(tmp_path: Path, monkeypatch, capsys) -> No
     assert "Per-host results:" in out
     assert "host1: ok" in out
     assert "host2: ok" in out
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     data = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert "hosts" in data
     assert len(data["hosts"]) == 2
@@ -654,12 +654,12 @@ def test_deploy_multi_host_parallel(tmp_path: Path, monkeypatch, capsys) -> None
 
 
 def test_deploy_remote_cmd_uses_ssh_target(tmp_path: Path, monkeypatch, capsys) -> None:
-    import local81.commands.deploy as deploy_module
+    import shiftmule.commands.deploy as deploy_module
 
     monkeypatch.chdir(tmp_path)
     plan_path = tmp_path / "plan.json"
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "remote1",
@@ -683,7 +683,7 @@ def test_deploy_remote_cmd_uses_ssh_target(tmp_path: Path, monkeypatch, capsys) 
     assert rc == 0
     assert "on web1" in out
     assert captured == [("web1", "systemctl status app")]
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert run["steps"][0]["host"] == "web1"
 
@@ -700,7 +700,7 @@ def test_deploy_multi_host_fail_fast(tmp_path: Path, monkeypatch, capsys) -> Non
          "cmd": "printf ok"},
     ]
     payload = {
-        "schema": "local81.plan.v0.1", "kind": "plan", "mode": "deploy",
+        "schema": "shiftmule.plan.v0.1", "kind": "plan", "mode": "deploy",
         "plan_id": "ff1",
         "scopes": [{"scope": "web", "steps": steps}],
     }
@@ -736,7 +736,7 @@ def test_deploy_per_host_status_output(tmp_path: Path, monkeypatch, capsys) -> N
 # ---------------------------------------------------------------------------
 
 def test_cli_deploy_latest_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--latest"])
     assert args.latest is True
@@ -744,28 +744,28 @@ def test_cli_deploy_latest_flag() -> None:
 
 
 def test_cli_deploy_check_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--plan", "x.json", "--check"])
     assert args.check is True
 
 
 def test_cli_deploy_hosts_file_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--plan", "x.json", "--hosts-file", "hosts.txt"])
     assert args.hosts_file == "hosts.txt"
 
 
 def test_cli_deploy_parallel_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--plan", "x.json", "--parallel"])
     assert args.parallel is True
 
 
 def test_cli_deploy_allow_drift_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--plan", "x.json", "--check", "--allow-drift"])
     assert args.allow_drift is True
@@ -774,7 +774,7 @@ def test_cli_deploy_allow_drift_flag() -> None:
 
 
 def test_cli_history_command() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["history"])
     assert args.command == "history"
@@ -782,7 +782,7 @@ def test_cli_history_command() -> None:
 
 
 def test_cli_logs_command() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["logs", "run-123"])
     assert args.command == "logs"
@@ -790,7 +790,7 @@ def test_cli_logs_command() -> None:
 
 
 def test_cli_diff_command() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["diff", "a.json", "b.json"])
     assert args.command == "diff"
@@ -814,7 +814,7 @@ def _write_fleet_plan(path: Path, hosts: list[str], *, fail_hosts: set[str] | No
             "cmd": "exit 1" if host in fail_hosts else "printf ok",
         })
     payload = {
-        "schema": "local81.plan.v0.1", "kind": "plan", "mode": "deploy",
+        "schema": "shiftmule.plan.v0.1", "kind": "plan", "mode": "deploy",
         "plan_id": "fleet1",
         "scopes": [{"scope": scope_name, "steps": steps}],
     }
@@ -832,7 +832,7 @@ def test_fleet_deploy_runs_all_hosts_with_forks(tmp_path: Path, monkeypatch, cap
     assert rc == 0
     assert "Fleet summary:" in out
     assert "totals: ok=3" in out
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     data = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert {h["host"] for h in data["hosts"]} == {"h1", "h2", "h3"}
     assert all(h["status"] == "changed" for h in data["hosts"])
@@ -853,7 +853,7 @@ def test_fleet_chaos_serial_maxfail_stops_before_next_batch(tmp_path: Path, monk
 
     assert rc != 0
     assert "aborted" in out
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     data = json.loads(run_files[0].read_text(encoding="utf-8"))
     by_host = {h["host"]: h["status"] for h in data["hosts"]}
     assert by_host["h1"] == "failed"
@@ -872,19 +872,19 @@ def test_fleet_limit_filters_hosts(tmp_path: Path, monkeypatch, capsys) -> None:
     capsys.readouterr()
 
     assert rc == 0
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     data = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert {h["host"] for h in data["hosts"]} == {"web1", "web2"}
 
 
 def test_logs_host_renders_per_host_log(tmp_path: Path, monkeypatch, capsys) -> None:
-    from local81.commands.logs import run_logs
+    from shiftmule.commands.logs import run_logs
 
     monkeypatch.chdir(tmp_path)
     plan_path = tmp_path / "plan.json"
     _write_fleet_plan(plan_path, ["h1", "h2"])
     run_deploy(plan=str(plan_path), forks=2)
-    run_id = list((tmp_path / ".local81" / "runs").glob("*/"))[0].name
+    run_id = list((tmp_path / ".shiftmule" / "runs").glob("*/"))[0].name
     capsys.readouterr()
 
     rc = run_logs(run_id, host="h1")
@@ -894,7 +894,7 @@ def test_logs_host_renders_per_host_log(tmp_path: Path, monkeypatch, capsys) -> 
 
 
 def test_cli_deploy_fleet_flags() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["deploy", "--latest", "--forks", "10", "--serial", "3",
                               "--max-fail", "1", "--limit", "web*"])
@@ -905,7 +905,7 @@ def test_cli_deploy_fleet_flags() -> None:
 
 
 def test_cli_logs_host_flag() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
     parser = build_parser()
     args = parser.parse_args(["logs", "run-1", "--host", "web1"])
     assert args.host == "web1"
@@ -914,7 +914,7 @@ def test_cli_logs_host_flag() -> None:
 def _write_secret_echo_plan(path: Path, *, secret: str) -> None:
     """A live (non-dry) plan whose step echoes a secret value to stdout."""
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "p-secret",
@@ -933,14 +933,14 @@ def test_run_record_scrubs_resolved_secret_from_run_json(tmp_path: Path, monkeyp
     Backs the on-disk half of the "secrets never at rest" guarantee: even when a
     deployed command emits a secret to stdout, the per-run scrubber masks it.
     """
-    from local81.secrets import SecretResolver
+    from shiftmule.secrets import SecretResolver
 
     secret = "topsecret123value"
-    monkeypatch.setenv("LOCAL81_TEST_SECRET", secret)
+    monkeypatch.setenv("SHIFTMULE_TEST_SECRET", secret)
     monkeypatch.chdir(tmp_path)
 
-    resolver = SecretResolver(env={"LOCAL81_TEST_SECRET": secret})
-    assert resolver.resolve("env://LOCAL81_TEST_SECRET") == secret  # now in _seen
+    resolver = SecretResolver(env={"SHIFTMULE_TEST_SECRET": secret})
+    assert resolver.resolve("env://SHIFTMULE_TEST_SECRET") == secret  # now in _seen
 
     plan_path = tmp_path / "plan.json"
     _write_secret_echo_plan(plan_path, secret=secret)
@@ -948,7 +948,7 @@ def test_run_record_scrubs_resolved_secret_from_run_json(tmp_path: Path, monkeyp
     rc = run_deploy(plan=str(plan_path), scope="web", dry_run=False, resolver=resolver)
     assert rc == 0
 
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     assert len(run_files) == 1
     raw = run_files[0].read_text(encoding="utf-8")
     # The command really did emit the secret (step captured stdout)...
@@ -967,6 +967,6 @@ def test_run_record_unchanged_when_no_secret_resolved(tmp_path: Path, monkeypatc
 
     rc = run_deploy(plan=str(plan_path), scope="web", dry_run=False)
     assert rc == 0
-    run_files = list((tmp_path / ".local81" / "runs").glob("*/run.json"))
+    run_files = list((tmp_path / ".shiftmule" / "runs").glob("*/run.json"))
     run = json.loads(run_files[0].read_text(encoding="utf-8"))
     assert run["steps"][0]["stdout"] == "plainoutput"

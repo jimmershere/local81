@@ -3,29 +3,29 @@
 Start with the command that explains itself:
 
 ```bash
-local81 ping HOST        # route, key/certificate, sudo, the error, a suggested fix
-local81 lint PLAYBOOK    # every structural problem, before any host is touched
+shiftmule ping HOST        # route, key/certificate, sudo, the error, a suggested fix
+shiftmule lint PLAYBOOK    # every structural problem, before any host is touched
 ```
 
 ## Reaching hosts
 
 | `ping` says | Cause | Fix |
 | --- | --- | --- |
-| `Permission denied (publickey…)` | The host does not accept this key or certificate. | `local81 keys copy --hosts HOST --execute`, or check `local81 ca status` — the certificate may be expired or lack the login user as a principal. |
+| `Permission denied (publickey…)` | The host does not accept this key or certificate. | `shiftmule keys copy --hosts HOST --execute`, or check `shiftmule ca status` — the certificate may be expired or lack the login user as a principal. |
 | `Host key verification failed` | The host's key is not in `known_hosts`. | On a trusted network: `ssh-keyscan -H ADDRESS >> ~/.ssh/known_hosts` after checking the fingerprint. Or set `host_key_checking: accept-new` on that host for first enrolment. |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | The host key differs from the pinned one. | Find out why (rebuild? impostor?) before removing the old key. |
 | `Could not resolve hostname` | The name does not resolve from the control node. | Fix `address:` in the inventory, or DNS. |
-| `Connection timed out` / `No route to host` | Host down, wrong address, firewall, or a jump is needed. | Check `local81 hosts` shows the route you expect; add `jump:`. |
+| `Connection timed out` / `No route to host` | Host down, wrong address, firewall, or a jump is needed. | Check `shiftmule hosts` shows the route you expect; add `jump:`. |
 | `Connection refused` | sshd is not listening on that port. | Check `port:`; start sshd. |
-| `certificate …: EXPIRED` | The certificate's validity window has passed. | `local81 ca sign --execute`. |
+| `certificate …: EXPIRED` | The certificate's validity window has passed. | `shiftmule ca sign --execute`. |
 | reachable, but `passwordless sudo: no` | `become: true` tasks will fail. | Add the sudoers drop-in shown in [setup-guide.md](setup-guide.md). |
 
-It works with plain `ssh HOST` but not with Local-81: your `~/.ssh/config`
+It works with plain `ssh HOST` but not with ShiftMule: your `~/.ssh/config`
 supplies something the inventory does not. `ping` prints the exact `ssh` command
 it used — compare the two. Usually the inventory needs `user:`, `port:`,
 `identity:` or `jump:`.
 
-It works with Local-81 but the wrong key is used: keys offered by `~/.ssh/config`
+It works with ShiftMule but the wrong key is used: keys offered by `~/.ssh/config`
 for that host name are tried as well as the inventory's. Check which one the
 host accepted in its auth log.
 
@@ -33,7 +33,7 @@ host accepted in its auth log.
 
 | Message | Meaning |
 | --- | --- |
-| `'web' is an inventory pattern but no inventory was found` | Create `inventory.yml` (`local81 start`) or pass `-i`. |
+| `'web' is an inventory pattern but no inventory was found` | Create `inventory.yml` (`shiftmule start`) or pass `-i`. |
 | `no host or group matches 'wbe'` | A typo in `hosts:` or `--limit`. The message lists the known names. |
 | `undefined variable 'x'` | Pass `--var x=…`, add it under `vars:`, export it, or write `{{ x \| default('…') }}`. |
 | `unsupported filter` / `Jinja statement blocks … are not supported` | Only the small expression language in [playbooks.md](playbooks.md) is understood — this is not Jinja2. |
@@ -45,20 +45,20 @@ host accepted in its auth log.
 | `sync` reports `already in sync` | Correct: nothing differed, so nothing was sent. |
 
 `exec` runs the wrong command or complains about arguments: put `--` before the
-command — `local81 exec web --apply -- df -h`.
+command — `shiftmule exec web --apply -- df -h`.
 
 ## Certificates
 
 | Symptom | Fix |
 | --- | --- |
-| `ca trust` says `sshd_config does not Include /etc/ssh/sshd_config.d/` | Add `TrustedUserCAKeys /etc/ssh/local81_user_ca.pub` to that host's `sshd_config` by hand and reload sshd. |
-| `ca trust` says another `TrustedUserCAKeys` line wins | The host already trusts a different CA file. Add Local-81's public key to that file instead; sshd honours only the first such line. |
+| `ca trust` says `sshd_config does not Include /etc/ssh/sshd_config.d/` | Add `TrustedUserCAKeys /etc/ssh/shiftmule_user_ca.pub` to that host's `sshd_config` by hand and reload sshd. |
+| `ca trust` says another `TrustedUserCAKeys` line wins | The host already trusts a different CA file. Add ShiftMule's public key to that file instead; sshd honours only the first such line. |
 | `ca init` refuses: no terminal to ask for a passphrase | Run it in a terminal, or pass `--no-passphrase` and protect the CA directory another way. |
-| Login works for one user but not another | The certificate's principals must include the login user: `local81 ca sign --principals a,b --execute`. |
+| Login works for one user but not another | The certificate's principals must include the login user: `shiftmule ca sign --principals a,b --execute`. |
 
 ## Plans and deploys
 
-### `local81 doctor` reports missing binaries
+### `shiftmule doctor` reports missing binaries
 Install or expose these on `PATH`:
 - ssh
 - rsync
@@ -69,7 +69,7 @@ Install or expose these on `PATH`:
 
 Then rerun:
 ```bash
-local81 doctor
+shiftmule doctor
 ```
 
 ### Guided setup stops before writing config
@@ -78,31 +78,31 @@ Usually one of these was missing:
 - target directory
 - server list
 
-Run `local81 init --guided` again and complete the missing answer.
+Run `shiftmule init --guided` again and complete the missing answer.
 
 ### The source path does not exist yet
-Local-81 can keep a placeholder path in the config, but that is a warning sign. Confirm the real source path before a live deploy.
+ShiftMule can keep a placeholder path in the config, but that is a warning sign. Confirm the real source path before a live deploy.
 
-### `local81 plan --summary` shows zero files
+### `shiftmule plan --summary` shows zero files
 Check:
 - the source directory is correct
 - files actually exist there
 - scope filters are not excluding your target scope
 - last-success state is not filtering out everything unexpectedly
 
-### `local81 deploy` says it cannot find the plan file
+### `shiftmule deploy` says it cannot find the plan file
 Use the full path to the plan JSON, for example:
 ```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main
 ```
 
-### `local81 deploy` says no matching scopes were found
-The `--scope` value must match a scope present in the plan. Recheck the scope name in `.local81/config.ini` or `.local81/config.yaml`, or regenerate the plan.
+### `shiftmule deploy` says no matching scopes were found
+The `--scope` value must match a scope present in the plan. Recheck the scope name in `.shiftmule/config.ini` or `.shiftmule/config.yaml`, or regenerate the plan.
 
 ### A deploy step fails
-Local-81 writes the failing step into the latest run record. Inspect:
+ShiftMule writes the failing step into the latest run record. Inspect:
 - terminal output
-- `.local81/runs/<run-id>/run.json`
+- `.shiftmule/runs/<run-id>/run.json`
 
 Common causes:
 - bad SSH access
@@ -111,27 +111,27 @@ Common causes:
 - rsync option mismatch
 
 ### Status is empty
-If `local81 status` shows no completed runs yet, you have not run deploy successfully in this project. Start with:
+If `shiftmule status` shows no completed runs yet, you have not run deploy successfully in this project. Start with:
 ```bash
-local81 plan --summary
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --dry-run
+shiftmule plan --summary
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --dry-run
 ```
 
 ### I want the safest first deploy possible
 Use all of these together:
 - backups enabled
 - `max_parallel = 1`
-- `local81 deploy --dry-run`
-- `local81 deploy --fail-fast`
+- `shiftmule deploy --dry-run`
+- `shiftmule deploy --fail-fast`
 
-### `local81 pull` does not target the hosts I expected
+### `shiftmule pull` does not target the hosts I expected
 Check:
 - the scope name is correct
 - the config or profile actually contains those hosts
 - `--hosts` uses a comma-separated host list
-- use `--dry-run` first before assuming Local-81 will pull what you meant
+- use `--dry-run` first before assuming ShiftMule will pull what you meant
 
-### `local81 diag` feels too broad for a first try
+### `shiftmule diag` feels too broad for a first try
 Start smaller:
 - pass one host with `--hosts`
 - use `--dry-run`
@@ -139,38 +139,38 @@ Start smaller:
 - keep duration short, for example `--duration 20s`
 
 
-### `local81 db doctor` says no targets matched
-Add `[database "NAME"]` sections to `.local81/config.ini` or a `databases:` mapping in `.local81/config.yaml`. Make sure each target has `engine = oracle19c`, `engine = postgres17`, or `engine = sqlite`, and that `enabled` is not set to `false`.
+### `shiftmule db doctor` says no targets matched
+Add `[database "NAME"]` sections to `.shiftmule/config.ini` or a `databases:` mapping in `.shiftmule/config.yaml`. Make sure each target has `engine = oracle19c`, `engine = postgres17`, or `engine = sqlite`, and that `enabled` is not set to `false`.
 
-### `local81 db` reports missing Oracle or PostgreSQL tools
+### `shiftmule db` reports missing Oracle or PostgreSQL tools
 Oracle and PostgreSQL support wraps installed CLIs. Install the relevant client tools on the operator or managed host:
 - Oracle: SQL*Plus or SQLcl, RMAN, Data Pump, ADRCI, listener tools, AHF/ORAchk where supportable
 - PostgreSQL: `psql`, `pg_dump`, `pg_basebackup`, Barman or pgBackRest, exporters, pgBadger
 
 Missing tools are warnings unless a live operational workflow depends on them.
 
-### `local81 db backup` did not create a SQLite backup
+### `shiftmule db backup` did not create a SQLite backup
 SQLite backups require both an explicit destination and execution approval:
 
 ```bash
-local81 db backup --target local-cache --backup-path .local81/db/local-cache.bak --execute
+shiftmule db backup --target local-cache --backup-path .shiftmule/db/local-cache.bak --execute
 ```
 
-Without `--execute`, Local-81 only writes a backup plan.
+Without `--execute`, ShiftMule only writes a backup plan.
 
-### `local81 compliance report` exits nonzero
+### `shiftmule compliance report` exits nonzero
 By default, `report` exits nonzero when a failed finding is `high` or `critical`. To review findings without failing the command, run:
 
 ```bash
-local81 compliance report --fail-on never
+shiftmule compliance report --fail-on never
 ```
 
 To reduce noise while reviewing gaps, add `--no-include-passed`.
 
 ### Where to look when confused
 In order:
-1. `local81 doctor`
-2. `local81 status`
+1. `shiftmule doctor`
+2. `shiftmule status`
 3. latest plan JSON
 4. latest run JSON
 5. this troubleshooting guide

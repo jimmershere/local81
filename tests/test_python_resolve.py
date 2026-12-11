@@ -3,9 +3,9 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from local81.connectors import LocalConnector
-from local81.models import CommandResult
-from local81.resolve import resolve_step_action
+from shiftmule.connectors import LocalConnector
+from shiftmule.models import CommandResult
+from shiftmule.resolve import resolve_step_action
 
 
 def _sha256(text: str) -> str:

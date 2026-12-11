@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # Vendored third-party source (see vendor/README.md) is kept byte-faithful to
-# upstream and is not subject to Local-81 formatting rules.
+# upstream and is not subject to ShiftMule formatting rules.
 EXCLUDED_PREFIXES = ("vendor/",)
 
 TEXT_SUFFIXES = {
@@ -55,11 +55,11 @@ def main() -> int:
             if line.rstrip(b" \t") != line:
                 findings.append(f"{rel}:{line_number}: trailing whitespace")
     if findings:
-        print("Local-81 format check failed:")
+        print("ShiftMule format check failed:")
         for finding in findings:
             print(f"  - {finding}")
         return 1
-    print("Local-81 format check passed.")
+    print("ShiftMule format check passed.")
     return 0
 
 

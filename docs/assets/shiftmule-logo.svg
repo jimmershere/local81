@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200" role="img" aria-labelledby="title desc">
+  <title id="title">ShiftMule</title>
+  <desc id="desc">The ShiftMule wordmark on a navy runbook cover with a hi-vis orange band and a bookmark. Check the plan. Run the job. Leave a record.</desc>
+  <rect width="720" height="200" rx="18" fill="#222E43"/>
+  <rect x="0" y="150" width="720" height="26" fill="#F36306"/>
+  <rect x="0" y="158" width="720" height="10" fill="#C9CDD3"/>
+  <path d="M640 0h44v78l-22-16-22 16z" fill="#F36306"/>
+  <text x="258" y="92" text-anchor="end" fill="#EACFB3" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="900">Shift</text>
+  <text x="258" y="92" fill="#F36306" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="900">Mule</text>
+  <text x="42" y="128" fill="#EACFB3" font-family="'Courier New', monospace" font-size="19" font-weight="700">Check the plan. Run the job. Leave a record.</text>
+</svg>

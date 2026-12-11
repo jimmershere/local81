@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "local81"
+name = "shiftmule"
 version = "0.1.0"
-description = "Local-81 Python control plane"
+description = "Agentless deployment and runbooks for Linux fleets."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
@@ -29,11 +29,13 @@ dependencies = [
 ]
 
 [project.scripts]
-local81 = "local81.cli:main"
+shiftmule = "shiftmule.cli:main"
+# Former name, kept as an alias; prints a one-line rename notice.
+local81 = "shiftmule.cli:main"
 
 [project.optional-dependencies]
 # Optional Textual TUI front-end. Not required by the core CLI and not bundled
-# into the air-gapped zipapp; install with `pip install local81[tui]` where
+# into the air-gapped zipapp; install with `pip install shiftmule[tui]` where
 # network/pip is available.
 tui = [
   "textual>=8.2.5",

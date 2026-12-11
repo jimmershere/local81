@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Local-81 is pre-1.0. Security fixes are applied to the latest released
+ShiftMule is pre-1.0. Security fixes are applied to the latest released
 minor series only; older snapshots are not maintained.
 
 | Version | Supported |
@@ -26,7 +26,7 @@ us a reasonable window to remediate before any public disclosure.
 
 ## Scope notes
 
-Local-81 is a push-based operator control plane that runs commands on remote
+ShiftMule is a push-based operator control plane that runs commands on remote
 hosts over SSH. Reports that are especially in scope:
 
 - Secret material written to plans, manifests, logs, or other on-disk artifacts.
@@ -40,10 +40,10 @@ Logs collected from remote hosts (`pull-logs`, `diag`) and remote command
 output rendered by `logs` are treated as an **untrusted input channel** — they
 may be read by operators in a terminal or by AI agents during triage, so a
 payload embedded in a log must never be interpreted as an instruction
-("Agentjacking"). Two independent controls in `local81.log_safety` run before
+("Agentjacking"). Two independent controls in `shiftmule.log_safety` run before
 any log is consumed:
 
-- **Merkle integrity.** Each capture writes `.local81-integrity.json`, a
+- **Merkle integrity.** Each capture writes `.shiftmule-integrity.json`, a
   SHA-256-per-file manifest bound under a single RFC-6962 Merkle root (shared
   with the audit `ledger`). Consumption verifies content against it and reports
   any file altered, added, or removed after capture.

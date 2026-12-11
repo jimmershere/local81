@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "local81-log-guard": {
+    "shiftmule-log-guard": {
       "command": "python3",
-      "args": ["/abs/path/to/local81/integrations/mcp/local81_log_guard.py"]
+      "args": ["/abs/path/to/shiftmule/integrations/mcp/shiftmule_log_guard.py"]
     }
   }
 }

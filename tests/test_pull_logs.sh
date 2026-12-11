@@ -29,7 +29,7 @@ SCP
 
   (
     cd "$tmpdir"
-    PATH="${tmpdir}/stubs:$PATH" "$repo_root/bin/local81" pull-logs --settings "${tmpdir}/settings.cfg" >"${tmpdir}/out.txt"
+    PATH="${tmpdir}/stubs:$PATH" "$repo_root/bin/shiftmule" pull-logs --settings "${tmpdir}/settings.cfg" >"${tmpdir}/out.txt"
   )
 
   grep -q 'Pulled logs to ./collected (success=4, failed=0)' "${tmpdir}/out.txt"
@@ -55,7 +55,7 @@ SCP
 
   (
     cd "$tmpdir"
-    PATH="${tmpdir}/stubs:$PATH" "$repo_root/bin/local81" pull-logs \
+    PATH="${tmpdir}/stubs:$PATH" "$repo_root/bin/shiftmule" pull-logs \
       --hosts "h1" \
       --dest "${tmpdir}/logs" \
       --jboss-path "/tmp/jboss.log" >"${tmpdir}/out.txt"
@@ -73,7 +73,7 @@ test_pull_logs_missing_paths_fails() {
   set +e
   (
     cd "$tmpdir"
-    "$repo_root/bin/local81" pull-logs --hosts "h1" >"${tmpdir}/out.txt" 2>"${tmpdir}/err.txt"
+    "$repo_root/bin/shiftmule" pull-logs --hosts "h1" >"${tmpdir}/out.txt" 2>"${tmpdir}/err.txt"
   )
   local rc=$?
   set -e

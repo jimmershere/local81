@@ -13,7 +13,7 @@ dist/
 .eggs/
 *.egg
 *.log
-.local81/
+.shiftmule/
 .brv/
 *.egg-info/
 test-env/
@@ -31,3 +31,6 @@ docs/demo/
 github.env
 *.credentials
 .work/
+
+# pre-rename runtime directory, still adopted in place (see src/shiftmule/legacy.py)
+.local81/

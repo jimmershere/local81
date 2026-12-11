@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from local81 import become as become_mod
-from local81.become import Become, resolve_become
-from local81.commands import deploy
-from local81.commands.deploy import run_deploy
-from local81.secrets import SecretResolver
-from local81.secrets.errors import SecretRefSyntaxError
+from shiftmule import become as become_mod
+from shiftmule.become import Become, resolve_become
+from shiftmule.commands import deploy
+from shiftmule.commands.deploy import run_deploy
+from shiftmule.secrets import SecretResolver
+from shiftmule.secrets.errors import SecretRefSyntaxError
 
 
 # --- pure Become logic -----------------------------------------------------
@@ -65,7 +65,7 @@ def test_resolve_become_rejects_literal_password() -> None:
 
 def _write_become_plan(path: Path) -> None:
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "p-become",
@@ -104,7 +104,7 @@ def test_run_deploy_sudo_wraps_and_scrubs(tmp_path: Path, monkeypatch, capsys) -
     assert "s3cret" not in captured["command"]
 
     # And the password never lands in the run artifact.
-    raw = next((tmp_path / ".local81" / "runs").glob("*/run.json")).read_text(encoding="utf-8")
+    raw = next((tmp_path / ".shiftmule" / "runs").glob("*/run.json")).read_text(encoding="utf-8")
     assert "s3cret" not in raw
     run = json.loads(raw)
     assert run["steps"][0]["stdout"] == "elevated; pw was ***"

@@ -1,22 +1,22 @@
 # Rollback & run GC
 
-Local-81 already replays per-step `rollback` commands in LIFO order when a
+ShiftMule already replays per-step `rollback` commands in LIFO order when a
 deploy fails mid-run (`deploy --rollback-on-failure`). This page covers the
 *after-the-fact* case: undoing a deploy that **succeeded** but turned out to be
 wrong, plus garbage-collecting the run directories that accumulate over time.
 
-## `local81 rollback RUN_ID`
+## `shiftmule rollback RUN_ID`
 
-Given the `run.json` of a completed run, Local-81 builds an ordered reverse plan
+Given the `run.json` of a completed run, ShiftMule builds an ordered reverse plan
 and — with `--execute` — applies it.
 
 ```bash
-local81 rollback 20260612T101500Z-deploy            # show the plan
-local81 rollback 20260612T101500Z-deploy --execute  # apply it
+shiftmule rollback 20260612T101500Z-deploy            # show the plan
+shiftmule rollback 20260612T101500Z-deploy --execute  # apply it
 ```
 
 `RUN_ID` may be an exact run directory name or a unique prefix (the same
-matching `local81 logs` and `local81 history` use).
+matching `shiftmule logs` and `shiftmule history` use).
 
 ### Honesty over magic
 
@@ -40,8 +40,8 @@ Reversible steps are applied in **LIFO order** (last deployed, first restored).
 ### What `--execute` writes
 
 Applying a rollback creates a *new* run directory,
-`.local81/runs/<timestamp>-rollback/`, containing a `rollback.json` record
-(`schema: local81.rollback.v0.1`) with:
+`.shiftmule/runs/<timestamp>-rollback/`, containing a `rollback.json` record
+(`schema: shiftmule.rollback.v0.1`) with:
 
 - `source_run_id` — the run that was reversed,
 - `restored[]` — each restore command, its host, and its exit code,
@@ -50,16 +50,16 @@ Applying a rollback creates a *new* run directory,
 Artifacts stay owner-only (`0700` dir, `0600` file). The command's exit code is
 non-zero if any restore command failed.
 
-## `local81 gc`
+## `shiftmule gc`
 
-Run directories under `.local81/runs/` accumulate forever otherwise. `gc`
+Run directories under `.shiftmule/runs/` accumulate forever otherwise. `gc`
 enforces retention by **count** (keep the newest N) and/or **age** (drop
 anything older than D days). Dry-run unless `--execute`.
 
 ```bash
-local81 gc --keep 20                                  # preview
-local81 gc --max-age-days 90                          # preview
-local81 gc --keep 20 --max-age-days 90 --execute      # apply
+shiftmule gc --keep 20                                  # preview
+shiftmule gc --max-age-days 90                          # preview
+shiftmule gc --keep 20 --max-age-days 90 --execute      # apply
 ```
 
 With both bounds set a run survives only if it is within the newest `--keep`

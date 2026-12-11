@@ -1,10 +1,10 @@
 # Fleet execution
 
-`local81 deploy` runs a plan across many hosts with **rolling batches** and a
+`shiftmule deploy` runs a plan across many hosts with **rolling batches** and a
 **failure threshold** — pyinfra's `changed / no-change / failed` summary taxonomy
 with Semaphore-style rolling-update ergonomics. It is stdlib-only
 (`concurrent.futures.ThreadPoolExecutor`), tuned for the 10–500 host, I/O-bound
-SSH scale Local-81 targets; there is no gevent/asyncio rewrite.
+SSH scale ShiftMule targets; there is no gevent/asyncio rewrite.
 
 ## Activating fleet mode
 
@@ -53,19 +53,19 @@ success states:
 | `ok` | `changed + unchanged` — ran without failing. |
 
 The summary table prints at the end of the run, and the run manifest
-(`.local81/runs/<run-id>/run.json`) is the source of truth: its `hosts` array
+(`.shiftmule/runs/<run-id>/run.json`) is the source of truth: its `hosts` array
 carries each host's `status`, `rc`, and `deployed_files`.
 
 ## Per-host logs
 
-Each host's step results are written to `.local81/runs/<run-id>/<host>.log`
+Each host's step results are written to `.shiftmule/runs/<run-id>/<host>.log`
 (owner-only, `0600`). Read one host's log with:
 
 ```bash
-local81 logs <run-id> --host web1
+shiftmule logs <run-id> --host web1
 ```
 
-`local81 logs <run-id>` (no `--host`) still renders the whole-run view.
+`shiftmule logs <run-id>` (no `--host`) still renders the whole-run view.
 
 ## Convergence interplay
 

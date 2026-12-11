@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 # Load the MCP server module by path (it lives outside the package tree).
-_MCP_PATH = Path(__file__).resolve().parents[1] / "integrations" / "mcp" / "local81_log_guard.py"
-_spec = importlib.util.spec_from_file_location("local81_log_guard", _MCP_PATH)
+_MCP_PATH = Path(__file__).resolve().parents[1] / "integrations" / "mcp" / "shiftmule_log_guard.py"
+_spec = importlib.util.spec_from_file_location("shiftmule_log_guard", _MCP_PATH)
 mcp = importlib.util.module_from_spec(_spec)
 assert _spec and _spec.loader
 _spec.loader.exec_module(mcp)

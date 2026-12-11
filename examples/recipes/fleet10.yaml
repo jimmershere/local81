@@ -1,20 +1,20 @@
-# Local-81 recipe catalog — the single source of truth for a fleet.
+# ShiftMule recipe catalog — the single source of truth for a fleet.
 #
 # Edit a host, a port, an action, or a menu option HERE and every operator
 # surface re-renders from it:
-#   local81 ui semaphore-render --catalog examples/recipes/fleet10.yaml  ...
-#   local81 ui n8n-render       --catalog examples/recipes/fleet10.yaml
-#   local81 ui stack-render     --catalog examples/recipes/fleet10.yaml  ...
+#   shiftmule ui semaphore-render --catalog examples/recipes/fleet10.yaml  ...
+#   shiftmule ui n8n-render       --catalog examples/recipes/fleet10.yaml
+#   shiftmule ui stack-render     --catalog examples/recipes/fleet10.yaml  ...
 #
 # This catalog describes the 10-workload "BAR Exam" demo fleet, but the format
 # is generic: point the renderers at your own catalog to drive your own fleet.
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 name: fleet10
 description: The 10-workload BAR Exam demo fleet — heterogeneous roles, one control plane.
 
 # --- Action categories ------------------------------------------------------
-# Each category is a top-level menu; each option maps to a `local81` command
-# (the tail after `local81`). These become the Semaphore survey dropdowns an
+# Each category is a top-level menu; each option maps to a `shiftmule` command
+# (the tail after `shiftmule`). These become the Semaphore survey dropdowns an
 # operator picks from — pick a category, pick an action, pick a host group.
 # `mutating: true` marks actions that change target state.
 categories:
@@ -75,7 +75,7 @@ groups:
 
 # --- Recipes (the 10 roles) -------------------------------------------------
 # One block per workload. `build` drives the docker build/compose matrix;
-# `health`/`test` drive the verification matrix. Local-81 owns the deployment
+# `health`/`test` drive the verification matrix. ShiftMule owns the deployment
 # concerns here, not the workload's internal correctness.
 recipes:
   - key: web

@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import local81.connectors as connectors
-from local81.connectors import (
+import shiftmule.connectors as connectors
+from shiftmule.connectors import (
     Connector,
     DockerConnector,
     LocalConnector,
     SshConnector,
     connector_for_target,
 )
-from local81.models import CommandResult
-from local81.resolve import connector_for_host
+from shiftmule.models import CommandResult
+from shiftmule.resolve import connector_for_host
 
 
 def test_connector_for_target_routes_by_prefix() -> None:
@@ -173,7 +173,7 @@ def test_echo_connector_satisfies_protocol() -> None:
 def test_echo_connector_drives_resolve_without_real_target() -> None:
     # A step probed through a custom connector resolves like any built-in one,
     # confirming resolve depends only on the Connector surface.
-    from local81.resolve import resolve_step_action
+    from shiftmule.resolve import resolve_step_action
 
     conn = EchoConnector()
     step = {

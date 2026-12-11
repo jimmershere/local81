@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from local81.commands.gc import RunDir, run_gc, select_runs_to_prune
+from shiftmule.commands.gc import RunDir, run_gc, select_runs_to_prune
 
 
 def _runs(*mtimes: float) -> list[RunDir]:

@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from local81.commands import ca as ca_cmd
-from local81.commands import playbook as pb_cmd
-from local81.commands.start import run_start
-from local81.playbook.engine import lint_playbook
-from local81.playbook.inventory import Inventory, InventoryError, find_inventory, load_inventory, validate
-from local81.playbook.template import TemplateError, coerce_scalar, parse_expr, render
+from shiftmule.commands import ca as ca_cmd
+from shiftmule.commands import playbook as pb_cmd
+from shiftmule.commands.start import run_start
+from shiftmule.playbook.engine import lint_playbook
+from shiftmule.playbook.inventory import Inventory, InventoryError, find_inventory, load_inventory, validate
+from shiftmule.playbook.template import TemplateError, coerce_scalar, parse_expr, render
 
 INVENTORY = {
     "defaults": {"user": "deploy", "jump": "bastion", "identity": "/keys/id", "certificate": "/keys/id-cert.pub"},
@@ -45,18 +45,18 @@ def stubs(tmp_path: Path, monkeypatch) -> Path:
         script = bindir / tool
         script.write_text(textwrap.dedent(f"""\
             #!/usr/bin/env bash
-            printf '{tool} %s\\n' "$*" >> "$L81_CALLS"
+            printf '{tool} %s\\n' "$*" >> "$SHIFTMULE_CALLS"
             case "$*" in *fail-me*) echo "boom" >&2; exit 3;; esac
             case "$*" in *"-- true") exit 0;; esac
-            [ "{tool}" = rsync ] && echo ">f+++++++++ file" || echo "stub-output local81-pong"
+            [ "{tool}" = rsync ] && echo ">f+++++++++ file" || echo "stub-output shiftmule-pong"
             """), encoding="utf-8")
         script.chmod(script.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
-    monkeypatch.setenv("L81_CALLS", str(calls))
+    monkeypatch.setenv("SHIFTMULE_CALLS", str(calls))
     monkeypatch.setenv("NO_COLOR", "1")
-    monkeypatch.delenv("L81_SSH_INSECURE", raising=False)
-    monkeypatch.delenv("L81_SSH_KEY", raising=False)
-    monkeypatch.delenv("LOCAL81_INVENTORY", raising=False)
+    monkeypatch.delenv("SHIFTMULE_SSH_INSECURE", raising=False)
+    monkeypatch.delenv("SHIFTMULE_SSH_KEY", raising=False)
+    monkeypatch.delenv("SHIFTMULE_INVENTORY", raising=False)
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.chdir(tmp_path)
     return calls
@@ -145,7 +145,7 @@ def test_jump_loop_is_caught() -> None:
 
 
 def test_insecure_env_relaxes_host_keys_for_enrolment(inv: Inventory, monkeypatch) -> None:
-    monkeypatch.setenv("L81_SSH_INSECURE", "1")
+    monkeypatch.setenv("SHIFTMULE_SSH_INSECURE", "1")
     assert "StrictHostKeyChecking=accept-new" in inv.ssh_options(inv.hosts["bastion"])
 
 
@@ -159,15 +159,15 @@ def test_validate_rejects_unknown_keys_and_bad_groups() -> None:
 
 
 def test_inventory_discovery_order(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.delenv("LOCAL81_INVENTORY", raising=False)
+    monkeypatch.delenv("SHIFTMULE_INVENTORY", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     assert find_inventory(start=tmp_path) is None
     assert load_inventory(start=tmp_path).hosts == {}
-    write(tmp_path / ".local81/inventory.yml", "hosts: {a: {}}\n")
-    assert find_inventory(start=tmp_path).endswith(".local81/inventory.yml")
+    write(tmp_path / ".shiftmule/inventory.yml", "hosts: {a: {}}\n")
+    assert find_inventory(start=tmp_path).endswith(".shiftmule/inventory.yml")
     write(tmp_path / "inventory.yml", "hosts: {b: {host_key_checking: yes}}\n")
     assert list(load_inventory(start=tmp_path).hosts) == ["b"]
-    monkeypatch.setenv("LOCAL81_INVENTORY", str(tmp_path / "nope.yml"))
+    monkeypatch.setenv("SHIFTMULE_INVENTORY", str(tmp_path / "nope.yml"))
     with pytest.raises(InventoryError, match="no such inventory"):
         load_inventory(start=tmp_path)
 
@@ -247,13 +247,13 @@ def test_apply_runs_every_host_through_the_jump_and_records_the_run(stubs: Path,
     assert any("app@10.0.0.12 -- sudo -n bash -c 'systemctl restart app-web2'" in c for c in calls)
     assert sum(1 for c in calls if "echo second" in c) == 1
     assert "only on web2 (when is false)" in out and "stub-output" in out
-    run_dir = next((Path(os.environ["XDG_STATE_HOME"]) / "local81/.local81/runs").iterdir())
+    run_dir = next((Path(os.environ["XDG_STATE_HOME"]) / "shiftmule/.shiftmule/runs").iterdir())
     manifest = json.loads((run_dir / "run.json").read_text())
     assert manifest["kind"] == "playbook_run" and manifest["status"] == "success"
     assert [h["host"] for h in manifest["hosts"]] == ["web1", "web2"]
     assert "stub-output" not in (run_dir / "run.json").read_text()  # task output never at rest
     assert stat.S_IMODE((run_dir / "run.json").stat().st_mode) == 0o600
-    ledger = Path(os.environ["XDG_STATE_HOME"]) / "local81/.local81/audit/ledger.jsonl"
+    ledger = Path(os.environ["XDG_STATE_HOME"]) / "shiftmule/.shiftmule/audit/ledger.jsonl"
     assert json.loads(ledger.read_text().splitlines()[-1])["event"]["kind"] == "playbook_run"
 
 
@@ -350,7 +350,7 @@ def test_real_ca_roundtrip_with_ssh_keygen(stubs: Path, tmp_path: Path, capsys) 
     ca_dir, key = tmp_path / "ca", tmp_path / "id_ed25519"
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
     assert ca_cmd.run_ca("init", ca_dir=str(ca_dir), no_passphrase=True, execute=True) == 0
-    assert stat.S_IMODE((ca_dir / "local81_user_ca").stat().st_mode) == 0o600
+    assert stat.S_IMODE((ca_dir / "shiftmule_user_ca").stat().st_mode) == 0o600
     assert ca_cmd.run_ca("sign", ca_dir=str(ca_dir), pubkey=str(key) + ".pub", validity="+1h", execute=True) == 0
     usable, text = pb_cmd.cert_summary(str(key) + "-cert.pub")
     assert usable and "principals: app, deploy, ops" not in text and "app, deploy" in text
@@ -375,14 +375,14 @@ def test_start_scaffolds_a_lintable_project_and_never_overwrites(stubs: Path, ca
 
 
 def test_cli_dispatches_run_and_exec(monkeypatch) -> None:
-    import local81.cli as cli
+    import shiftmule.cli as cli
     seen: dict = {}
     monkeypatch.setattr(cli, "run_playbook", lambda path, **kw: seen.update(path=path, **kw) or 5)
-    monkeypatch.setattr("sys.argv", ["local81", "run", "p.yml", "--apply", "--host", "web1", "--var", "a=1", "--yes"])
+    monkeypatch.setattr("sys.argv", ["shiftmule", "run", "p.yml", "--apply", "--host", "web1", "--var", "a=1", "--yes"])
     assert cli.main() == 5
     assert seen["apply_mode"] is True and seen["limit"] == "web1" and seen["cli_vars"] == ["a=1"] and seen["assume_yes"]
     monkeypatch.setattr(cli, "run_exec", lambda pattern, command, **kw: seen.update(command=command) or 0)
-    monkeypatch.setattr("sys.argv", ["local81", "exec", "all", "--apply", "--", "df", "-h"])
+    monkeypatch.setattr("sys.argv", ["shiftmule", "exec", "all", "--apply", "--", "df", "-h"])
     assert cli.main() == 0 and seen["command"] == ["df", "-h"]
 
 

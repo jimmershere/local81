@@ -4,17 +4,17 @@ import json
 import os
 from pathlib import Path
 
-from local81.cli import build_parser
-from local81.commands.deploy import run_deploy
-from local81.commands.doctor import run_doctor
-from local81.commands.hooks import run_hooks
-from local81.commands.profiles import run_profile_create, run_profiles
-from local81.config import load_config
+from shiftmule.cli import build_parser
+from shiftmule.commands.deploy import run_deploy
+from shiftmule.commands.doctor import run_doctor
+from shiftmule.commands.hooks import run_hooks
+from shiftmule.commands.profiles import run_profile_create, run_profiles
+from shiftmule.config import load_config
 
 
 def _write_plan(path: Path, *, cmd: str = "printf ok", host: str = "web1") -> None:
     payload = {
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "kind": "plan",
         "mode": "deploy",
         "plan_id": "p1",
@@ -26,7 +26,7 @@ def _write_plan(path: Path, *, cmd: str = "printf ok", host: str = "web1") -> No
 def _write_config(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        "[local81]\n"
+        "[shiftmule]\n"
         "project = demo\n\n"
         "[defaults]\n"
         "rsync_opts = -az\n"
@@ -55,7 +55,7 @@ def _write_config(path: Path) -> None:
 
 def test_run_hooks_lists_statuses(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    hooks_dir = tmp_path / ".local81" / "hooks"
+    hooks_dir = tmp_path / ".shiftmule" / "hooks"
     hooks_dir.mkdir(parents=True)
     pre = hooks_dir / "pre-deploy.sh"
     pre.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
@@ -69,8 +69,8 @@ def test_run_hooks_lists_statuses(tmp_path: Path, monkeypatch, capsys) -> None:
 
 def test_pre_deploy_hook_abort(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
-    pre = tmp_path / ".local81" / "hooks" / "pre-deploy.sh"
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
+    pre = tmp_path / ".shiftmule" / "hooks" / "pre-deploy.sh"
     pre.parent.mkdir(parents=True)
     pre.write_text("#!/usr/bin/env bash\necho nope\nexit 9\n", encoding="utf-8")
     os.chmod(pre, 0o755)
@@ -84,8 +84,8 @@ def test_pre_deploy_hook_abort(tmp_path: Path, monkeypatch, capsys) -> None:
 
 def test_post_deploy_hook_warns_only(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
-    post = tmp_path / ".local81" / "hooks" / "post-deploy.sh"
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
+    post = tmp_path / ".shiftmule" / "hooks" / "post-deploy.sh"
     post.parent.mkdir(parents=True)
     post.write_text("#!/usr/bin/env bash\nexit 5\n", encoding="utf-8")
     os.chmod(post, 0o755)
@@ -101,7 +101,7 @@ def test_profiles_create_and_list(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
     rc = run_profile_create("prod")
     assert rc == 0
-    assert (tmp_path / ".local81" / "profiles" / "prod.yaml").exists()
+    assert (tmp_path / ".shiftmule" / "profiles" / "prod.yaml").exists()
     rc = run_profiles()
     out = capsys.readouterr().out
     assert rc == 0
@@ -109,14 +109,14 @@ def test_profiles_create_and_list(tmp_path: Path, monkeypatch, capsys) -> None:
 
 
 def test_profile_merge_changes_scope_and_notifications(tmp_path: Path) -> None:
-    _write_config(tmp_path / ".local81" / "config.ini")
-    profile = tmp_path / ".local81" / "profiles" / "prod.yaml"
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
+    profile = tmp_path / ".shiftmule" / "profiles" / "prod.yaml"
     profile.parent.mkdir(parents=True)
     profile.write_text(
         "defaults:\n  rsync_opts: -aP\nnotifications:\n  notify_on_success: true\nscopes:\n  web:\n    target_dir: /srv/prod\n    servers: [prod1, prod2]\n",
         encoding="utf-8",
     )
-    cfg = load_config(tmp_path / ".local81" / "config.ini", profile="prod")
+    cfg = load_config(tmp_path / ".shiftmule" / "config.ini", profile="prod")
     assert cfg.default_rsync_opts == "-aP"
     assert cfg.notifications["notify_on_success"] is True
     assert str(cfg.scopes[0].target_dir) == "/srv/prod"
@@ -125,8 +125,8 @@ def test_profile_merge_changes_scope_and_notifications(tmp_path: Path) -> None:
 
 def test_doctor_validates_profile(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
-    prof = tmp_path / ".local81" / "profiles" / "prod.yaml"
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
+    prof = tmp_path / ".shiftmule" / "profiles" / "prod.yaml"
     prof.parent.mkdir(parents=True)
     prof.write_text("scopes:\n  web:\n    target_dir: /srv/prod\n", encoding="utf-8")
     rc = run_doctor(profile="prod")
@@ -137,13 +137,13 @@ def test_doctor_validates_profile(tmp_path: Path, monkeypatch, capsys) -> None:
 
 def test_deploy_notifications_success_forced(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
     plan = tmp_path / "plan.json"
     _write_plan(plan)
     calls = []
     def fake_post_json(url, payload, timeout=10):
         calls.append((url, payload))
-    monkeypatch.setattr("local81.notifications.post_json", fake_post_json)
+    monkeypatch.setattr("shiftmule.notifications.post_json", fake_post_json)
     rc = run_deploy(plan=str(plan), dry_run=True, notify=True)
     assert rc == 0
     assert calls
@@ -153,11 +153,11 @@ def test_deploy_notifications_success_forced(tmp_path: Path, monkeypatch) -> Non
 
 def test_deploy_notifications_quiet(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
     plan = tmp_path / "plan.json"
     _write_plan(plan)
     calls = []
-    monkeypatch.setattr("local81.notifications.post_json", lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr("shiftmule.notifications.post_json", lambda *args, **kwargs: calls.append(args))
     rc = run_deploy(plan=str(plan), dry_run=True, notify=True, quiet=True)
     assert rc == 0
     assert calls == []
@@ -165,11 +165,11 @@ def test_deploy_notifications_quiet(tmp_path: Path, monkeypatch) -> None:
 
 def test_timeout_alert_sends_warning(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
-    _write_config(tmp_path / ".local81" / "config.ini")
+    _write_config(tmp_path / ".shiftmule" / "config.ini")
     plan = tmp_path / "plan.json"
     _write_plan(plan, cmd="python3 - <<'PY'\nimport time\ntime.sleep(0.2)\nPY")
     calls = []
-    monkeypatch.setattr("local81.notifications.post_json", lambda url, payload, timeout=10: calls.append(payload))
+    monkeypatch.setattr("shiftmule.notifications.post_json", lambda url, payload, timeout=10: calls.append(payload))
     rc = run_deploy(plan=str(plan), step_timeout=0, notify=True)
     assert rc == 124
     assert any("warning" in call["text"] for call in calls)

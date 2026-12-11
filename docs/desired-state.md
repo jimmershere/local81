@@ -1,6 +1,6 @@
 # Desired-state convergence (v2 plans)
 
-Local-81 v2 plans describe each file and directory step twice over: the legacy
+ShiftMule v2 plans describe each file and directory step twice over: the legacy
 **executable** view (`type`, `host`, `cmd`, `rollback`) that the runner has always
 used, and a **desired-state** view (`op` + `intent`) that says what the target
 should look like once the step has run. The two are kept deliberately redundant
@@ -35,7 +35,7 @@ see *why* a step ran or was skipped.
 ## Two safety properties
 
 - **Opt-in** — steps without desired-state metadata are never gated, so raw
-  command plans and `local81.plan.v0.1` plans behave identically to before.
+  command plans and `shiftmule.plan.v0.1` plans behave identically to before.
 - **Fail-open** — any probe error (SSH failure, unreadable target, missing tool)
   resolves to `unknown`, which runs the `cmd`. The gate can only ever *skip* work
   it has positively proven converged; a flaky probe never hides a needed change.
@@ -68,11 +68,11 @@ warning when the divergence is expected (deploy will reconcile it anyway).
 
 ## Where it lives
 
-- `src/local81/facts/` — read-only probes (`file_state`, `dir_state`, …) and fact
+- `src/shiftmule/facts/` — read-only probes (`file_state`, `dir_state`, …) and fact
   models.
-- `src/local81/ops/` — desired-state intents and the pure `diff(fact, intent)`
+- `src/shiftmule/ops/` — desired-state intents and the pure `diff(fact, intent)`
   operations that return an action + commands.
-- `src/local81/resolve.py` — `resolve_step_action(step)` wires a step's `op`/
+- `src/shiftmule/resolve.py` — `resolve_step_action(step)` wires a step's `op`/
   `intent` to the right probe and diff, with the opt-in / fail-open contract.
-- `src/local81/commands/deploy.py` — calls the resolver in `_run_step` and skips
+- `src/shiftmule/commands/deploy.py` — calls the resolver in `_run_step` and skips
   converged steps.

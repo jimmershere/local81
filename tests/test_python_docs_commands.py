@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from local81.cli import build_parser
+from shiftmule.cli import build_parser
 
 DOC = (Path(__file__).resolve().parents[1] / "docs" / "commands.md").read_text(encoding="utf-8")
 
@@ -29,11 +29,11 @@ def test_every_command_and_option_is_documented() -> None:
         if not path:
             continue
         top, leaf = path[0], path[-1]
-        if f"local81 {top}" not in DOC:
-            missing.append(f"command: local81 {top}")
-        if len(path) > 1 and f"`{leaf}`" not in DOC and f"local81 {' '.join(path)}" not in DOC and f"|{leaf}" not in DOC:
-            missing.append(f"subcommand: local81 {' '.join(path)}")
+        if f"shiftmule {top}" not in DOC:
+            missing.append(f"command: shiftmule {top}")
+        if len(path) > 1 and f"`{leaf}`" not in DOC and f"shiftmule {' '.join(path)}" not in DOC and f"|{leaf}" not in DOC:
+            missing.append(f"subcommand: shiftmule {' '.join(path)}")
         for option in options:
             if not any(flag in DOC for flag in option.option_strings if flag.startswith("--")):
-                missing.append(f"option: local81 {' '.join(path)} {option.option_strings[-1]}")
+                missing.append(f"option: shiftmule {' '.join(path)} {option.option_strings[-1]}")
     assert not missing, "undocumented in docs/commands.md:\n  " + "\n  ".join(missing)

@@ -4,11 +4,11 @@ A playbook is one YAML file: which hosts, and an ordered list of tasks. New here
 Read [learn.md](learn.md) first.
 
 ```bash
-local81 lint  PLAYBOOK...
-local81 hosts [PLAYBOOK]
-local81 run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes] [--quiet] [--no-record]
-local81 exec  PATTERN [--apply] [--become] [--forks N] -- COMMAND
-local81 ping  [PATTERN]
+shiftmule lint  PLAYBOOK...
+shiftmule hosts [PLAYBOOK]
+shiftmule run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes] [--quiet] [--no-record]
+shiftmule exec  PATTERN [--apply] [--become] [--forks N] -- COMMAND
+shiftmule ping  [PATTERN]
 ```
 
 ## The contract
@@ -16,7 +16,7 @@ local81 ping  [PATTERN]
 - **Dry run is the default.** Without `--apply` (alias `--execute`) no socket is
   opened; each task prints the exact `ssh`/`rsync` argv it would run.
 - **Agentless.** Targets need `sshd`, `rsync` and a POSIX shell.
-- **`become: true` is `sudo -n`.** Local-81 never types, prompts for or stores a
+- **`become: true` is `sudo -n`.** ShiftMule never types, prompts for or stores a
   sudo password. If passwordless sudo is missing, the error prints the fix.
 - **A playbook that does not lint does not run.**
 - **Honest counting.** `shell` cannot know whether it changed anything, so it is
@@ -99,18 +99,18 @@ a `pause` runs one host at a time unless `--yes` is given.
 
 ## Run records
 
-Each `--apply` run writes `.local81/runs/<id>-run/run.json` (owner-only) and
+Each `--apply` run writes `.shiftmule/runs/<id>-run/run.json` (owner-only) and
 appends a `playbook_run` event to the Merkle [audit ledger](audit-ledger.md), so
-`local81 history` and `local81 audit verify` cover playbooks too. The record
+`shiftmule history` and `shiftmule audit verify` cover playbooks too. The record
 holds task names, statuses, return codes and timings — **never task output**,
-which may contain secrets. Outside a project (no `.local81/` in the current
-directory) records go to `$XDG_STATE_HOME/local81` (default
-`~/.local/state/local81`). `--no-record` skips it.
+which may contain secrets. Outside a project (no `.shiftmule/` in the current
+directory) records go to `$XDG_STATE_HOME/shiftmule` (default
+`~/.local/state/shiftmule`). `--no-record` skips it.
 
 ## Scheduling
 
 A playbook run is an ordinary command, so [scheduling](scheduling.md) applies:
-schedule `local81 run PLAYBOOK --apply --yes`. Give scheduled runs a key or a
+schedule `shiftmule run PLAYBOOK --apply --yes`. Give scheduled runs a key or a
 long-lived certificate; a 16-hour certificate will have expired by 3am.
 
 ## Playbooks or plans?

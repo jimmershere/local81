@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 import time
 
-from local81.fleet import (
+from shiftmule.fleet import (
     HostOutcome,
     classify,
     parse_max_fail,

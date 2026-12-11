@@ -5,29 +5,29 @@ from pathlib import Path
 
 import pytest
 
-from local81.commands.ui import run_ui
-from local81.ui.semaphore import KeyCustodyError, render_semaphore
+from shiftmule.commands.ui import run_ui
+from shiftmule.ui.semaphore import KeyCustodyError, render_semaphore
 
 
 # --- render core -----------------------------------------------------------
 
 def test_default_mode_is_thin_and_clean() -> None:
     r = render_semaphore(db_host="pg17", db_password_ref="env://SEMAPHORE_DB_PASSWORD")
-    assert r.key_custody == "local81"
+    assert r.key_custody == "shiftmule"
     assert r.config["dialect"] == "postgres"
     assert r.config["postgres"]["options"]["sslmode"] == "verify-full"
     # no DB password literal anywhere
     assert r.config["postgres"]["password"] == "${SEMAPHORE_DB_PASSWORD}"
     assert "SEMAPHORE_DB_PASSWORD" in json.dumps(r.config)  # the placeholder/ref, not a value
-    # templates shell out to the local81 CLI
-    assert any(t["playbook"] == "local81 deploy --latest --execute" for t in r.templates)
+    # templates shell out to the shiftmule CLI
+    assert any(t["playbook"] == "shiftmule deploy --latest --execute" for t in r.templates)
     # the default mode does not move the posture
     assert r.findings == []
 
 
 def test_db_engine_is_postgres17() -> None:
     r = render_semaphore(db_host="pg17", db_password_ref="env://X")
-    assert r.config["_local81"]["db_engine"] == "postgres17"
+    assert r.config["_shiftmule"]["db_engine"] == "postgres17"
 
 
 def test_literal_db_password_is_rejected() -> None:
@@ -45,11 +45,11 @@ def test_native_keystore_refused_without_acceptance() -> None:
         render_semaphore(db_host="pg17", db_password_ref="env://X", key_custody="semaphore")
 
 
-def test_native_keystore_accepted_emits_l26_ui_001() -> None:
+def test_native_keystore_accepted_emits_sm_ui_001() -> None:
     r = render_semaphore(db_host="pg17", db_password_ref="env://X",
                          key_custody="semaphore", accept_key_custody=True)
     assert r.key_custody == "semaphore"
-    assert any("L26-UI-001" in f.control for f in r.findings)
+    assert any("SM-UI-001" in f.control for f in r.findings)
 
 
 # --- command ---------------------------------------------------------------
@@ -61,11 +61,11 @@ def test_run_ui_writes_artifacts(tmp_path: Path, monkeypatch, capsys) -> None:
     out = capsys.readouterr().out
     assert rc == 0
     assert "PostgreSQL 17" in out
-    base = tmp_path / ".local81" / "ui" / "semaphore"
-    for name in ("semaphore-config.json", "local81-templates.json", "render.json"):
+    base = tmp_path / ".shiftmule" / "ui" / "semaphore"
+    for name in ("semaphore-config.json", "shiftmule-templates.json", "render.json"):
         assert (base / name).is_file()
     render = json.loads((base / "render.json").read_text(encoding="utf-8"))
-    assert render["key_custody"] == "local81"
+    assert render["key_custody"] == "shiftmule"
     assert render["findings"] == []
 
 
@@ -86,7 +86,7 @@ def test_run_ui_mode1_requires_acceptance(tmp_path: Path, monkeypatch, capsys) -
 
 
 def test_cli_parses_ui_semaphore_render() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
 
     args = build_parser().parse_args([
         "ui", "semaphore-render", "--db-host", "pg17", "--db-password-ref", "env://X",
@@ -98,10 +98,10 @@ def test_cli_parses_ui_semaphore_render() -> None:
 
 # --- catalog-driven rendering ----------------------------------------------
 
-from local81.recipes import load_catalog  # noqa: E402
-from local81.ui.n8n import render_n8n  # noqa: E402
-from local81.ui.semaphore import render_semaphore_catalog  # noqa: E402
-from local81.ui.stack import render_stack  # noqa: E402
+from shiftmule.recipes import load_catalog  # noqa: E402
+from shiftmule.ui.n8n import render_n8n  # noqa: E402
+from shiftmule.ui.semaphore import render_semaphore_catalog  # noqa: E402
+from shiftmule.ui.stack import render_stack  # noqa: E402
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "recipes" / "fleet10.yaml"
 
@@ -163,7 +163,7 @@ def test_n8n_one_workflow_per_category_is_expression() -> None:
     c = _catalog()
     wfs = render_n8n(c)
     assert len(wfs) == len(c.categories)
-    deploy = wfs["local81-fleet10-deploy.workflow.json"]
+    deploy = wfs["shiftmule-fleet10-deploy.workflow.json"]
     cmd = deploy["nodes"][1]["parameters"]["command"]
     assert cmd.startswith("=")  # n8n expression marker must lead the field
     assert "dispatch/deploy.sh" in cmd
@@ -195,10 +195,10 @@ def test_control_server_is_valid_python_and_gates_mutations() -> None:
     assert "confirmation required" in server  # mutating gate present
     assert '"127.0.0.1"' in server            # localhost-bound by default
     # shared-token defense in depth
-    assert "X-Local81-Token" in server and "compare_digest" in server
-    assert "LOCAL81_UI_TOKEN" in server
+    assert "X-ShiftMule-Token" in server and "compare_digest" in server
+    assert "SHIFTMULE_UI_TOKEN" in server
     # the launcher forwards the token it picks up from the URL
-    assert "X-Local81-Token" in files["launcher.html"]
+    assert "X-ShiftMule-Token" in files["launcher.html"]
 
 
 def test_actions_json_whitelist_matches_catalog() -> None:
@@ -218,11 +218,11 @@ def test_run_ui_n8n_and_stack_write_artifacts(tmp_path: Path, monkeypatch, capsy
     monkeypatch.chdir(tmp_path)
     rc = run_ui("n8n-render", catalog=str(EXAMPLE))
     assert rc == 0
-    assert (tmp_path / ".local81" / "ui" / "n8n" / "local81-fleet10-deploy.workflow.json").is_file()
+    assert (tmp_path / ".shiftmule" / "ui" / "n8n" / "shiftmule-fleet10-deploy.workflow.json").is_file()
     capsys.readouterr()
     rc = run_ui("stack-render", catalog=str(EXAMPLE), db_password_ref="env://SEMAPHORE_DB_PASSWORD")
     assert rc == 0
-    assert (tmp_path / ".local81" / "ui" / "stack" / "launcher.html").is_file()
+    assert (tmp_path / ".shiftmule" / "ui" / "stack" / "launcher.html").is_file()
 
 
 def test_run_ui_stack_requires_password_ref(tmp_path: Path, monkeypatch, capsys) -> None:

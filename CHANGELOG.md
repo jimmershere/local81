@@ -1,14 +1,35 @@
 # Changelog
 
-All notable changes to Local-81 are documented in this file.
+All notable changes to ShiftMule are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Renamed
+- **Local-81 is now ShiftMule.** The command is `shiftmule`, the Python package
+  is `shiftmule`, project state lives in `.shiftmule/`, per-user files in
+  `~/.config/shiftmule/` and `~/.local/state/shiftmule/`, environment variables
+  are `SHIFTMULE_*`, packages install to `/opt/shiftmule`, and compliance
+  finding ids are `SM-*` (were `L26-*`). New mascot (Grady), wordmark and
+  launcher theme. Entries below use the new name throughout.
+- Nothing that predates the rename breaks (`src/shiftmule/legacy.py`):
+  - the `local81` command still runs and prints a one-line rename notice;
+  - an existing `.local81/` project directory is used in place, through a
+    `.shiftmule` symlink created on first use;
+  - `LOCAL81_INVENTORY`, `L81_SSH_KEY`, `L81_SSH_INSECURE` and
+    `~/.config/local81/inventory.yml` are still read;
+  - deploy hooks receive both `SHIFTMULE_*` and `LOCAL81_*` variables;
+  - plans and recipe catalogs carrying `local81.*` schema ids are accepted.
+- **Not carried over automatically:** an SSH CA created with `local81 ca init`
+  (`~/.config/local81/ca/local81_user_ca`) and hosts trusting
+  `/etc/ssh/local81_user_ca.pub`. Move the CA directory and key to the new
+  names, run `shiftmule ca trust`, then delete the old drop-in on each host.
+- Removed the "Local 81" poster and union seal images.
+
 ### Added
-- **Playbooks**: `local81 run | lint | hosts` execute readable YAML runbooks
+- **Playbooks**: `shiftmule run | lint | hosts` execute readable YAML runbooks
   (`shell`, `sync`, `fetch`, `local`, `package`, `pause`, `debug`) with a strict
   `{{ expression }}` language (no Jinja2, no `eval`). Dry run is the default;
   `--apply` executes. `--limit`, `--var`, `--forks`, `--yes`. Applied runs write
@@ -19,19 +40,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Jump servers**: `jump:` per host or as a default, chained up to four hops,
   rendered as an explicit `ProxyCommand` so the key/certificate named in the
   inventory is also offered to the jump (which `ssh -J` does not do).
-- **SSH certificates**: `local81 ca init | trust | sign | status` — create a
+- **SSH certificates**: `shiftmule ca init | trust | sign | status` — create a
   user CA, make hosts trust it (drop-in validated by `sshd -t`, rolled back if
   rejected, `authorized_keys` untouched), and issue short-lived certificates.
-- `local81 exec PATTERN -- COMMAND`: one command across many hosts.
-- `local81 ping [PATTERN]`: connect exactly as a playbook would and explain
+- `shiftmule exec PATTERN -- COMMAND`: one command across many hosts.
+- `shiftmule ping [PATTERN]`: connect exactly as a playbook would and explain
   failures (route, key/certificate validity, sudo, suggested fix).
-- `local81 start`: scaffold a starter inventory and a read-only first playbook.
+- `shiftmule start`: scaffold a starter inventory and a read-only first playbook.
 - `docs/learn.md`: a ten-minute introduction, cheat sheet and Ansible mapping.
 
 ### Changed
 - Documentation rewritten around the playbook-first operating model: `README.md`,
   `docs/quickstart.md`, `docs/setup-guide.md`, `docs/troubleshooting.md`,
-  `docs/when-to-use-local81.md` and `docs/index.md` replaced; `docs/commands.md`
+  `docs/when-to-use-shiftmule.md` and `docs/index.md` replaced; `docs/commands.md`
   is now a complete reference (every command, option, exit code and environment
   variable) and a test fails when a CLI option is added without documenting it.
 
@@ -42,9 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SECURITY.md` security policy and this `CHANGELOG.md`.
 - CI matrix across Python 3.12 and 3.13.
 - `CLAUDE.md` cross-phase architecture notes and contributor guardrails.
-- `local81.log_safety`: untrusted-log handling for log data pulled from remote
+- `shiftmule.log_safety`: untrusted-log handling for log data pulled from remote
   hosts. `pull-logs` and `diag` now write a Merkle integrity manifest
-  (`.local81-integrity.json`, reusing the `ledger` RFC-6962 primitives) over
+  (`.shiftmule-integrity.json`, reusing the `ledger` RFC-6962 primitives) over
   every collected file and scan it for injection payloads. Log rendering
   (`logs`) verifies content against the manifest and sanitizes terminal
   escapes, hidden/bidi Unicode, and prompt-injection phrasing before display,
@@ -55,19 +76,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`curl | sh`, pip/npm/...), base64 & hex obfuscation, link injection, and
   social-engineering authorization claims. Findings now carry a severity
   (`warn` / `high`).
-- `local81 scan` command: a standalone Merkle-integrity + injection-scan
+- `shiftmule scan` command: a standalone Merkle-integrity + injection-scan
   gateway over `log_safety` (write/verify manifest, sanitize copies, JSON
   report, `--fail-on` severity gate) — reusable from CI and integrations.
-- `integrations/mcp/local81_log_guard.py`: a stdlib-only MCP server (Claude
+- `integrations/mcp/shiftmule_log_guard.py`: a stdlib-only MCP server (Claude
   Desktop / Cursor) exposing `safe_read`, `scan_log`, `verify_integrity`, and
   `write_manifest`, so an agent reads logs through the guard instead of raw.
-- `n8n/local81-log-guard.workflow.json`: a webhook gate that scans inbound
+- `n8n/shiftmule-log-guard.workflow.json`: a webhook gate that scans inbound
   untrusted log/error payloads and quarantines injection before forwarding.
 - `.claude/skills/log-guard/SKILL.md`: a Claude Code skill for safely
   investigating logs/crash reports without acting on injected instructions.
 - `site/portwright/ai-it-alerts.html`: editorial AI/IT security-alerts page
   artifact (Agentjacking explainer + remediation checklist) for portwright.io.
-- `marketing/social-ad-local81-log-guard.md`: launch copy (drafts only;
+- `marketing/social-ad-shiftmule-log-guard.md`: launch copy (drafts only;
   publishing/spend deferred to a human).
 
 ### Security
@@ -83,6 +104,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `pull-logs` options `--engin-path` and `--smartxfr-path`, and the `engin_log_path` /
   `smartxfr_log_path` config keys. Delete those two keys from existing
-  `.local81/config.ini` files; unknown keys fail config validation.
+  `.shiftmule/config.ini` files; unknown keys fail config validation.
 - `examples/legacy-settings.cfg.example`.
 - Stray repo-root files (`floor2.txt`, `sf-integration-notes.md`, `.gitkeep`).

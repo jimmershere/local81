@@ -1,37 +1,37 @@
 # Scheduling & triggers
 
-Local-81 is push-based and runs **no daemon**. To run a command on a schedule it
-does not install or own a scheduler — instead `local81 schedule add` renders a
+ShiftMule is push-based and runs **no daemon**. To run a command on a schedule it
+does not install or own a scheduler — instead `shiftmule schedule add` renders a
 plain **systemd** `.service` + `.timer` pair (plus a `flock` wrapper) into
-`.local81/schedules/` for you to install. Every artifact is human-greppable and
+`.shiftmule/schedules/` for you to install. Every artifact is human-greppable and
 you stay in control of the live system: honesty over magic.
 
 ## Quick start
 
 ```bash
-local81 schedule add nightly \
-    --command "local81 deploy --latest --execute" \
+shiftmule schedule add nightly \
+    --command "shiftmule deploy --latest --execute" \
     --on-calendar "*-*-* 02:00:00" \
     --notify-url "https://n8n.example/webhook/deploy-done"
 ```
 
-This writes four files under `.local81/schedules/`:
+This writes four files under `.shiftmule/schedules/`:
 
 | File | Purpose |
 |------|---------|
 | `nightly.json` | the schedule definition (owner-only `0600`) |
-| `systemd/local81-nightly.sh` | wrapper: runs the command under `flock -n` |
-| `systemd/local81-nightly.service` | `Type=oneshot` unit calling the wrapper |
-| `systemd/local81-nightly.timer` | `OnCalendar` timer, `Persistent=true` |
+| `systemd/shiftmule-nightly.sh` | wrapper: runs the command under `flock -n` |
+| `systemd/shiftmule-nightly.service` | `Type=oneshot` unit calling the wrapper |
+| `systemd/shiftmule-nightly.timer` | `OnCalendar` timer, `Persistent=true` |
 
 Then install as root on the control node (the command prints this hint):
 
 ```bash
-sudo cp .local81/schedules/systemd/local81-nightly.service \
-        .local81/schedules/systemd/local81-nightly.timer /etc/systemd/system/
+sudo cp .shiftmule/schedules/systemd/shiftmule-nightly.service \
+        .shiftmule/schedules/systemd/shiftmule-nightly.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now local81-nightly.timer
-systemctl list-timers local81-nightly.timer
+sudo systemctl enable --now shiftmule-nightly.timer
+systemctl list-timers shiftmule-nightly.timer
 ```
 
 ## No overlapping runs
@@ -41,7 +41,7 @@ The rendered wrapper is:
 ```sh
 #!/bin/sh
 set -eu
-exec flock -n /…/.local81/schedules/nightly.lock local81 deploy --latest --execute
+exec flock -n /…/.shiftmule/schedules/nightly.lock shiftmule deploy --latest --execute
 ```
 
 `flock -n` takes the lock non-blocking: if a previous run is still going when the
@@ -59,7 +59,7 @@ second concurrent deploy. The behaviour is visible in the file, not hidden.
 | `Mon *-*-* 06:00:00` | 06:00 every Monday |
 | `*-*-01 03:00:00` | 03:00 on the 1st of each month |
 
-Local-81 validates that the value is non-empty and free of shell
+ShiftMule validates that the value is non-empty and free of shell
 metacharacters; systemd owns the full grammar. Check a real spec with
 `systemd-analyze calendar "<spec>"`.
 
@@ -83,7 +83,7 @@ works the same way.
 ## Doctor
 
 ```bash
-local81 schedule doctor
+shiftmule schedule doctor
 ```
 
 Reports whether `systemctl` and `flock` are present on this host and validates
@@ -93,7 +93,7 @@ blocking `[FAIL]`.
 ## Removing a schedule
 
 ```bash
-local81 schedule remove nightly
+shiftmule schedule remove nightly
 ```
 
 This deletes the definition and rendered files. If you already installed the

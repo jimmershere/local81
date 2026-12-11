@@ -1,4 +1,4 @@
-Local-81 -- offline install (RHEL 8.10 / kernel 4.18.0-553 x86_64, air-gapped)
+ShiftMule -- offline install (RHEL 8.10 / kernel 4.18.0-553 x86_64, air-gapped)
 =============================================================================
 
 This bundle is a single self-contained Python zipapp. It contains NO compiled
@@ -7,10 +7,10 @@ The only requirement on the target host is the python3.12 interpreter.
 
 Contents
 --------
-  local81.pyz    Self-contained executable (Local-81 + vendored PyYAML, pure source)
-  local81        Convenience launcher (bash -> python3.12 local81.pyz "$@")
+  shiftmule.pyz    Self-contained executable (ShiftMule + vendored PyYAML, pure source)
+  shiftmule        Convenience launcher (bash -> python3.12 shiftmule.pyz "$@")
   INSTALL.txt    This file
-  MANIFEST.txt   Greppable inventory of every module inside local81.pyz
+  MANIFEST.txt   Greppable inventory of every module inside shiftmule.pyz
   SHA256SUMS     Integrity checksums
 
 1. Verify integrity (recommended before install)
@@ -25,31 +25,31 @@ Contents
 
 3. Run in place (no install)
 ----------------------------
-   python3.12 local81.pyz --help
-   ./local81 --help            # same thing, via the launcher
+   python3.12 shiftmule.pyz --help
+   ./shiftmule --help            # same thing, via the launcher
 
 4. Install for all operators (optional)
 ---------------------------------------
-   sudo install -m 0755 local81.pyz /usr/local/lib/local81.pyz
-   sudo tee /usr/local/bin/local81 >/dev/null <<'EOF'
+   sudo install -m 0755 shiftmule.pyz /usr/local/lib/shiftmule.pyz
+   sudo tee /usr/local/bin/shiftmule >/dev/null <<'EOF'
    #!/usr/bin/env bash
-   exec python3.12 /usr/local/lib/local81.pyz "$@"
+   exec python3.12 /usr/local/lib/shiftmule.pyz "$@"
    EOF
-   sudo chmod 0755 /usr/local/bin/local81
-   local81 --help
+   sudo chmod 0755 /usr/local/bin/shiftmule
+   shiftmule --help
 
 Auditing the artifact
 ---------------------
-   unzip -l local81.pyz             # list every bundled module
-   unzip -p local81.pyz local81/cli.py | less    # read any source file
-   python3.12 -m zipfile -l local81.pyz
+   unzip -l shiftmule.pyz             # list every bundled module
+   unzip -p shiftmule.pyz shiftmule/cli.py | less    # read any source file
+   python3.12 -m zipfile -l shiftmule.pyz
 
 Notes for secure environments
 -----------------------------
   * Architecture/kernel independent: pure Python source, nothing linked against
     glibc. The same .pyz validated on RHEL 8.10 runs on any python3.12 host.
-  * PyYAML runs in pure-Python mode (no libyaml .so); Local-81 uses only
+  * PyYAML runs in pure-Python mode (no libyaml .so); ShiftMule uses only
     safe_load / safe_dump.
-  * Local-81 writes owner-only artifacts (0700 dirs / 0600 files) under .local81/.
+  * ShiftMule writes owner-only artifacts (0700 dirs / 0600 files) under .shiftmule/.
   * Mutating actions are dry-run/planned unless --execute is supplied.
   * Secrets are never literals -- pass env-var names or external references.

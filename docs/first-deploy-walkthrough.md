@@ -4,7 +4,7 @@ This walkthrough assumes a simple Phase 1 setup with one scope named `main`.
 
 ## 1. Initialize the project
 ```bash
-local81 init --guided
+shiftmule init --guided
 ```
 Suggested first answers:
 - scope: `main`
@@ -16,13 +16,13 @@ That gives you a cautious first rollout.
 
 ## 2. Run doctor
 ```bash
-local81 doctor
+shiftmule doctor
 ```
 You want a clean result or only minor warnings before the first live deploy.
 
 ## 3. Generate the plan summary
 ```bash
-local81 plan --summary
+shiftmule plan --summary
 ```
 Look for:
 - the correct scope name
@@ -33,28 +33,28 @@ Look for:
 ## 4. Find the plan file
 If you need the full plan path:
 ```bash
-ls -1 .local81/plans/*.plan.json | tail -n1
+ls -1 .shiftmule/plans/*.plan.json | tail -n1
 ```
 
 ## 5. Run a dry run first
 ```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --dry-run
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --dry-run
 ```
 This records a run without executing remote commands.
 
 ## 6. Run the live deploy
 ```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --fail-fast
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --fail-fast
 ```
 What to expect:
-- Local-81 shows the selected plan and scope
+- ShiftMule shows the selected plan and scope
 - each step is announced as it runs
 - failures are called out clearly
-- a run record is written under `.local81/runs/<run-id>/run.json`
+- a run record is written under `.shiftmule/runs/<run-id>/run.json`
 
 ## 7. Confirm the outcome
 ```bash
-local81 status
+shiftmule status
 ```
 If the deploy succeeded, you should see the latest run ID and result.
 
@@ -66,7 +66,7 @@ If the deploy succeeded, you should see the latest run ID and result.
 5. rerun deploy
 
 ## Useful files after the first deploy
-- `.local81/config.ini`
-- `.local81/plans/*.plan.json`
-- `.local81/runs/*/run.json`
-- `.local81/state/*.json`
+- `.shiftmule/config.ini`
+- `.shiftmule/plans/*.plan.json`
+- `.shiftmule/runs/*/run.json`
+- `.shiftmule/state/*.json`

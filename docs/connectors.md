@@ -1,14 +1,14 @@
 # Connectors
 
 A **connector** is the single interface the fact, op, and resolve layers use to
-reach a target. It is Local-81's version of pyinfra's connector index: SSH/rsync
+reach a target. It is ShiftMule's version of pyinfra's connector index: SSH/rsync
 is *one* implementation, not the architecture. Facts probe a target and ops
 converge it without ever importing a concrete connector class — they depend only
 on the `Connector` protocol.
 
 ## The protocol
 
-`src/local81/connectors.py` defines `Connector` as a `typing.Protocol` with a
+`src/shiftmule/connectors.py` defines `Connector` as a `typing.Protocol` with a
 deliberately tiny surface:
 
 | Method | Purpose |

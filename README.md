@@ -1,25 +1,31 @@
-# Local-81
-![Local 81 — Orchestration Software. An operator in a Local 81 cap and tee holds a laptop on the Traverse City waterfront at sunset, beside cherry crates. Locals only.](docs/assets/local81-emblem.png)
+<p align="center">
+  <img src="docs/assets/shiftmule-grady.png" alt="Grady, the ShiftMule mascot: a steady-eyed mule in a hi-vis orange vest holding a navy runbook with an orange bookmark." width="300">
+</p>
 
-[![CI](https://github.com/jimmershere/local81/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmershere/local81/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](pyproject.toml)
+<h1 align="center">ShiftMule</h1>
 
-**Operators’ Local-81 — plan, deploy, audit, hold the line.**
+<p align="center"><b>Agentless deployment and runbooks for Linux fleets.</b><br>
+Check the plan. Run the job. Leave a record.</p>
 
-Local-81 runs your work on other machines over plain **SSH + rsync**, with **no agent or daemon on your hosts**. Describe your hosts once, write a playbook you can read top to bottom, and see exactly what a run would do before it does anything. Every applied run is recorded in a tamper-evident audit ledger.
+<p align="center">
+  <a href="https://github.com/jimmershere/shiftmule/actions/workflows/ci.yml"><img src="https://github.com/jimmershere/shiftmule/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg" alt="Python"></a>
+</p>
+
+ShiftMule runs your work on other machines over plain **SSH + rsync**, with **no agent or daemon on your hosts**. Describe your hosts once, write a playbook you can read top to bottom, and see exactly what a run would do before it does anything. Every applied run is recorded in a tamper-evident audit ledger.
 
 ## Ten-minute start
 
 ```bash
-local81 start --hosts web1.example.com,web2.example.com --user deploy
-local81 ping all                           # can I reach them — and if not, why?
-local81 run playbooks/hello.yml            # dry run: prints every command
-local81 run playbooks/hello.yml --apply    # do it
+shiftmule start --hosts web1.example.com,web2.example.com --user deploy
+shiftmule ping all                           # can I reach them — and if not, why?
+shiftmule run playbooks/hello.yml            # dry run: prints every command
+shiftmule run playbooks/hello.yml --apply    # do it
 ```
 
 That is the whole loop. **[docs/learn.md](docs/learn.md)** walks through it and
-includes a cheat sheet and an Ansible-to-Local-81 mapping.
+includes a cheat sheet and an Ansible-to-ShiftMule mapping.
 
 ## A playbook
 
@@ -38,26 +44,26 @@ tasks:
 ```
 
 ```bash
-local81 lint playbooks/web-release.yml
-local81 run  playbooks/web-release.yml --apply --limit web1    # one host first
-local81 run  playbooks/web-release.yml --apply --forks 5       # then the rest
-local81 exec web --apply -- uptime                             # one-off command
+shiftmule lint playbooks/web-release.yml
+shiftmule run  playbooks/web-release.yml --apply --limit web1    # one host first
+shiftmule run  playbooks/web-release.yml --apply --forks 5       # then the rest
+shiftmule exec web --apply -- uptime                             # one-off command
 ```
 
 ## Reaching your hosts
 
 | Setup | Inventory | Commands |
 | --- | --- | --- |
-| A key | `identity: ~/.ssh/id_ed25519` | `local81 keys ensure --execute`, `local81 keys copy --hosts … --execute` |
+| A key | `identity: ~/.ssh/id_ed25519` | `shiftmule keys ensure --execute`, `shiftmule keys copy --hosts … --execute` |
 | Through a jump server | `jump: bastion` | none — your key never leaves the control node |
-| Short-lived certificates | `certificate: ~/.ssh/id_ed25519-cert.pub` | `local81 ca init`, `ca trust all`, `ca sign` (each with `--execute`) |
+| Short-lived certificates | `certificate: ~/.ssh/id_ed25519-cert.pub` | `shiftmule ca init`, `ca trust all`, `ca sign` (each with `--execute`) |
 
 Details: **[docs/ssh-access.md](docs/ssh-access.md)**.
 
 ## What's inside
 
 - **Playbooks and ad-hoc commands** — `run`, `lint`, `hosts`, `exec`, `ping`, `start`: seven task types and a strict `{{ expression }}` language. Dry run is the default; `--apply` executes.
-- **Inventory, jump servers, certificates** — hosts and groups named once; `jump:` for bastions; `local81 ca` for an SSH certificate authority.
+- **Inventory, jump servers, certificates** — hosts and groups named once; `jump:` for bastions; `shiftmule ca` for an SSH certificate authority.
 - **Desired-state deploy and repair** — `plan`, `deploy`, `rollback`; `deploy --check` detects drift and a converge run repairs only what moved, content-addressed by sha256.
 - **Tamper-evident audit ledger** — every applied run is hash-chained and Merkle-rooted. `audit verify` recomputes the chain, `audit prove` gives an inclusion proof, `audit emit` POSTs a signed receipt.
 - **Secrets never at rest** — config holds *references* (`env://`, `bao://`, `sops://`, `delinea://`), never literals; run records never contain task output.
@@ -66,7 +72,7 @@ Details: **[docs/ssh-access.md](docs/ssh-access.md)**.
 
 ## Two ways to work
 
-| Use a **playbook** (`local81 run`) when… | Use a **plan** (`local81 plan` / `deploy`) when… |
+| Use a **playbook** (`shiftmule run`) when… | Use a **plan** (`shiftmule plan` / `deploy`) when… |
 | --- | --- |
 | the work is a sequence of steps: sync, command, check, report | the work is "make these files match" |
 | you want it readable as a runbook | you want drift detection, convergence and `rollback` |
@@ -81,13 +87,13 @@ Requires Python 3.12+, `ssh` and `rsync` on the control node (plan-based deploys
 also use `bash`, `find` and `sha256sum`). Targets need `sshd`, `rsync` and a shell.
 
 ```bash
-git clone https://github.com/jimmershere/local81.git && cd local81
+git clone https://github.com/jimmershere/shiftmule.git && cd shiftmule
 python3 -m venv .venv
 .venv/bin/pip install -e .
-.venv/bin/local81 --help
+.venv/bin/shiftmule --help
 ```
 
-Put it on your `PATH` with `ln -s "$PWD/.venv/bin/local81" ~/.local/bin/local81`.
+Put it on your `PATH` with `ln -s "$PWD/.venv/bin/shiftmule" ~/.local/bin/shiftmule`.
 Debian/RPM packages and a pip-free zipapp for air-gapped networks are under
 `packaging/` (see below).
 
@@ -104,21 +110,32 @@ Debian/RPM packages and a pip-free zipapp for air-gapped networks are under
 
 ## See it run — the BAR Exam
 
-A live, run-it-on-your-own-hardware stress test: Local-81 manages **10 heterogeneous Linux endpoints** — onboard them, deploy a release to all ten, break two on purpose, converge them back, and prove every run with the audit ledger.
+A live, run-it-on-your-own-hardware stress test: ShiftMule manages **10 heterogeneous Linux endpoints** — onboard them, deploy a release to all ten, break two on purpose, converge them back, and prove every run with the audit ledger.
 
-**▶ Live demo & captured run — [portwright.io/local81](https://portwright.io/local81)**
+**▶ Live demo & captured run — [portwright.io/local81](https://portwright.io/local81)** (recorded under the tool's former name, Local-81)
 
 Every panel on that page is real captured output (5–10s clips): deploy to ten hosts over SSH+rsync, drift detection & repair, and `audit verify` / `prove` / `emit`.
 
-## The name: a tribute to Local 81
+## Meet Grady
 
-This software is named **Local 81** in honor of the real **Local 81** — the bakery union local at the **Chef Pierre** plant in **Traverse City, Michigan** — the storied pie bakery (founded in 1922 and famous in the Cherry Capital of the World) where the members of Local 81 ran the line for many years.
+Grady is the mule on the cover: hi-vis vest, name tag, runbook under one arm, and
+the expression of someone who has read the plan and expects you to as well. He is
+the tool's whole attitude in one animal:
 
-We borrowed that union-hall ethos on purpose. A deployment tool, like a bakery floor, runs on the same values the Local stood for: skilled hands, dependable shifts, plans you can read, and work you can hand to the next operator with confidence. Every run is **union made** — planned, audited, and accountable. Calling it Local 81 keeps that heritage of organized, careful, take-pride-in-the-work labor at the center of the tool.
+- **Check the plan.** Every command is a dry run until you say otherwise.
+- **Run the job.** Plain SSH and rsync, one host or five hundred, nothing installed on them.
+- **Leave a record.** Every applied run is written down and hash-chained.
 
-Support the line: Local-81 tee and mug runs may be offered for the Union Locals morale and welfare fund.
+Mules are not fast or clever. They are sure-footed, they carry the load, and they
+do not do anything they have not been convinced is safe. That is the brief.
 
-Feedback, issues, and borrowed workflow ideas are welcome — especially if they help make Local-81 simpler, tougher, and easier for another operator to trust.
+## Formerly Local-81
+
+ShiftMule was called **Local-81** until December 2026, after the bakery local at
+the Chef Pierre plant in Traverse City, Michigan. The commands are the same. The
+old `local81` command still works and tells you the new name, existing
+`.local81/` project directories are used in place, and `LOCAL81_*` environment
+variables are still read. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Verify a fresh clone
 
@@ -142,9 +159,9 @@ See:
 - `packaging/deb/README.md`
 - `packaging/deb/build-deb.sh`
 - `packaging/rpm/README.md`
-- `packaging/rpm/local81.spec`
+- `packaging/rpm/shiftmule.spec`
 - `packaging/rpm/build-rpm.sh`
 
-Both package formats install Local-81 as an application bundle under `/opt/local81`,
-expose `/usr/bin/local81`, ship `/etc/local81/local81.ini.example`, and require a
+Both package formats install ShiftMule as an application bundle under `/opt/shiftmule`,
+expose `/usr/bin/shiftmule`, ship `/etc/shiftmule/shiftmule.ini.example`, and require a
 Python 3.12 runtime on the target system.

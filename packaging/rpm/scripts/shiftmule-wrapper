@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SHIFTMULE_HOME="${SHIFTMULE_HOME:-/opt/shiftmule}"
+SHIFTMULE_VENV="${SHIFTMULE_VENV:-${SHIFTMULE_HOME}/venv}"
+
+export SHIFTMULE_HOME
+export SHIFTMULE_CONFIG_DIR="${SHIFTMULE_CONFIG_DIR:-/etc/shiftmule}"
+export SHIFTMULE_STATE_DIR="${SHIFTMULE_STATE_DIR:-/var/lib/shiftmule}"
+if [ ! -x "${SHIFTMULE_VENV}/bin/python" ]; then
+  printf 'shiftmule: packaged Python runtime not found at %s\n' "${SHIFTMULE_VENV}" >&2
+  exit 127
+fi
+exec "${SHIFTMULE_VENV}/bin/python" -m shiftmule.cli "$@"
