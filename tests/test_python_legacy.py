@@ -92,3 +92,62 @@ def test_closed_pipe_ends_quietly() -> None:
     stderr = proc.stderr.read()
     proc.wait(timeout=20)
     assert first.startswith("ShiftMule") and "Traceback" not in stderr and "BrokenPipe" not in stderr
+
+
+OLD_CONFIG = """\
+[local81]
+version = 0.1
+project = demo
+default_scope = main
+state_dir = .local81/state
+plans_dir = .local81/plans
+runs_dir = .local81/runs
+logs_dir = .local81/logs
+lock_file = .local81/local81.lock
+require_plan_for_deploy = true
+fail_fast = true
+max_parallel = 4
+shell = /usr/bin/bash
+
+[tools]
+ssh = /usr/bin/ssh
+rsync = /usr/bin/rsync
+find = /usr/bin/find
+
+[defaults]
+rsync_opts = -az
+backup = true
+backup_suffix = .bkp
+remote_mkdir = true
+dry_run_default = false
+
+[scope "main"]
+enabled = true
+source_dir = .
+target_dir = /srv/demo
+servers = web1
+discovery = mtime_since_last_success
+rsync_opts = -az --exclude .local81
+backup = false
+backup_suffix = .bkp
+"""
+
+
+def test_config_with_the_old_core_section_still_loads_and_validates(tmp_path: Path, monkeypatch) -> None:
+    """A project initialised before the rename has `[local81]` in config.ini."""
+    from shiftmule.config import load_config, validate_config
+
+    monkeypatch.chdir(tmp_path)
+    old = tmp_path / ".local81"
+    old.mkdir()
+    (old / "config.ini").write_text(OLD_CONFIG, encoding="utf-8")
+    assert legacy.adopt_project_dir(tmp_path)
+    cfg = tmp_path / ".shiftmule" / "config.ini"
+    renamed = tmp_path / "renamed.ini"
+    renamed.write_text(OLD_CONFIG.replace("[local81]", "[shiftmule]"), encoding="utf-8")
+    old_findings = [(f.level, f.detail) for f in validate_config(cfg)]
+    # Identical verdict to the same file under the new header: the old header costs nothing.
+    assert old_findings == [(f.level, f.detail) for f in validate_config(renamed)]
+    assert not any("local81" in detail or "[shiftmule] section" in detail for _, detail in old_findings)
+    assert load_config().project == "demo"
+    assert "[local81]" in cfg.read_text(encoding="utf-8")  # read-only: the file is not rewritten
