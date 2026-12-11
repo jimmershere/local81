@@ -51,6 +51,8 @@ ShiftMule is probably right if all of these are true:
 - you would rather read a dry run than trust a tool
 - you want low ceremony and files you can grep
 
+<img src="assets/shiftmule-slogan.png" alt="Don't be an @$$. ShiftMule it." width="560">
+
 ## First commands to try
 
 ```bash

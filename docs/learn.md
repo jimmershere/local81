@@ -1,5 +1,7 @@
 # Learn ShiftMule in ten minutes
 
+<img src="assets/shiftmule-tagline.png" alt="Agentless deployment and runbooks for Linux fleets. Check the plan. Run the job. Leave a record." width="720">
+
 ShiftMule runs your work on other machines over plain SSH. Nothing is installed on
 them. You describe the hosts once, write a playbook you can read top to bottom,
 and every command shows you what it *would* do before it does anything.

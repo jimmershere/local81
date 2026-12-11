@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/etc/ssh/local81_user_ca.pub`. Move the CA directory and key to the new
   names, run `shiftmule ca trust`, then delete the old drop-in on each host.
 - Removed the "Local 81" poster and union seal images.
+- Brand images in `docs/assets/`: `shiftmule-hero.png` (Grady, wordmark and
+  tagline; README and docs index), `shiftmule-wordmark.png`,
+  `shiftmule-tagline.png` and `shiftmule-slogan.png` ("Don't be an @$$.
+  ShiftMule it."). All sit on a cream card so they read on dark themes.
 
 ### Added
 - **Playbooks**: `shiftmule run | lint | hosts` execute readable YAML runbooks
