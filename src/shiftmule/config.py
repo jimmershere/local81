@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 
+from shiftmule import legacy
 from .db.config import validate_database_ini_section, validate_database_yaml_targets
 from .models import ScopeConfig
 from .profiles import load_profile_data, merge_profile
@@ -296,6 +297,7 @@ def _validate_ini_config(path: Path) -> list[ConfigValidationFinding]:
         return [_validation_finding("FAIL", f"could not parse {path}: {exc}")]
     except OSError as exc:
         return [_validation_finding("FAIL", f"could not read {path}: {exc}")]
+    legacy.adopt_ini_section(parser)
 
     sections = parser.sections()
     core_section = "shiftmule" if parser.has_section("shiftmule") else None
@@ -423,7 +425,7 @@ def _validate_yaml_config(path: Path) -> list[ConfigValidationFinding]:
         return [_validation_finding("FAIL", f"could not parse {path}: {exc}")]
     except OSError as exc:
         return [_validation_finding("FAIL", f"could not read {path}: {exc}")]
-    data = _expect_mapping(data, "top-level config", findings)
+    data = _expect_mapping(legacy.adopt_mapping(data), "top-level config", findings)
     allowed_top = {"shiftmule", "tools", "ssh", "defaults", "routing", "access", "notifications", "scopes", "databases", "compliance"}
     for key in sorted(set(data) - allowed_top):
         findings.append(_validation_finding("FAIL", f"unknown top-level key {key!r}"))
@@ -472,6 +474,7 @@ def _base_dict_from_ini(path: Path) -> dict[str, Any]:
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str
     parser.read(path, encoding="utf-8")
+    legacy.adopt_ini_section(parser)
     scopes: dict[str, Any] = {}
     for section in parser.sections():
         name = _scope_name(section, parser)

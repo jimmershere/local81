@@ -6,6 +6,7 @@ ShiftMule was called Local-81 until December 2026. Everything is spelled
 * a project's existing ``.local81/`` directory is adopted in place;
 * ``LOCAL81_*`` / ``L81_*`` environment variables are still read;
 * data files carrying ``local81.*`` schema ids are still accepted;
+* a ``config.ini`` / ``config.yaml`` whose core section is ``[local81]`` is still read;
 * the ``local81`` command still runs, and says what it is called now.
 
 Nothing here writes the old spelling. This module is the only place that knows it.
@@ -86,3 +87,19 @@ def announce_rename(argv0: str) -> None:
     """One line on stderr when invoked through the old command name."""
     if os.path.basename(argv0) == OLD_NAME:
         sys.stderr.write("local81 is now shiftmule — same commands. This alias will be removed in a future release.\n")
+
+
+def adopt_ini_section(parser) -> None:
+    """Treat a pre-rename ``[local81]`` core section as ``[shiftmule]`` (in memory only)."""
+    if parser.has_section(OLD_NAME) and not parser.has_section(NEW_NAME):
+        parser.add_section(NEW_NAME)
+        for key, value in parser.items(OLD_NAME, raw=True):
+            parser.set(NEW_NAME, key, value)
+        parser.remove_section(OLD_NAME)
+
+
+def adopt_mapping(data):
+    """The same for a parsed YAML config: a top-level ``local81:`` key becomes ``shiftmule:``."""
+    if isinstance(data, dict) and OLD_NAME in data and NEW_NAME not in data:
+        data = {NEW_NAME if key == OLD_NAME else key: value for key, value in data.items()}
+    return data
