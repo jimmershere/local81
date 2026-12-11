@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from local81.paths import build_paths
-from local81.scheduling import (
+from shiftmule.paths import build_paths
+from shiftmule.scheduling import (
     ScheduleDef,
     ScheduleError,
     ScheduleStore,
@@ -26,7 +26,7 @@ def _store(tmp_path: Path) -> ScheduleStore:
 def _defn(**over) -> ScheduleDef:
     base = dict(
         name="nightly-deploy",
-        command=["local81", "deploy", "--latest", "--execute"],
+        command=["shiftmule", "deploy", "--latest", "--execute"],
         on_calendar="*-*-* 02:00:00",
     )
     base.update(over)
@@ -70,7 +70,7 @@ def test_wrapper_uses_flock_no_overlap(tmp_path: Path) -> None:
     text = render_wrapper(_defn(), lock_path=lock)
     assert text.startswith("#!/bin/sh")
     assert f"flock -n {lock}" in text
-    assert "local81 deploy --latest --execute" in text
+    assert "shiftmule deploy --latest --execute" in text
 
 
 def test_wrapper_quotes_command_parts() -> None:
@@ -109,9 +109,9 @@ def test_store_save_writes_def_wrapper_and_units(tmp_path: Path) -> None:
     written = store.save(_defn())
     names = {p.name for p in written}
     assert "nightly-deploy.json" in names
-    assert "local81-nightly-deploy.sh" in names
-    assert "local81-nightly-deploy.service" in names
-    assert "local81-nightly-deploy.timer" in names
+    assert "shiftmule-nightly-deploy.sh" in names
+    assert "shiftmule-nightly-deploy.service" in names
+    assert "shiftmule-nightly-deploy.timer" in names
     # wrapper is executable; def + units are owner-only
     assert (store.wrapper_path("nightly-deploy").stat().st_mode & 0o777) == 0o700
     assert (store.def_path("nightly-deploy").stat().st_mode & 0o777) == 0o600
@@ -124,7 +124,7 @@ def test_store_list_and_load_roundtrip(tmp_path: Path) -> None:
     listed = {d.name for d in store.list()}
     assert listed == {"nightly-deploy", "weekly"}
     loaded = store.load("nightly-deploy")
-    assert loaded.command == ["local81", "deploy", "--latest", "--execute"]
+    assert loaded.command == ["shiftmule", "deploy", "--latest", "--execute"]
 
 
 def test_store_remove_deletes_all_files(tmp_path: Path) -> None:

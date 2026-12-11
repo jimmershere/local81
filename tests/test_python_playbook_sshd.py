@@ -2,9 +2,9 @@
 
 Starts two throwaway, unprivileged ``sshd`` processes on loopback (a "jump" and a
 "target") that accept NO authorized_keys — only certificates from a test CA made
-with ``local81 ca``. Skipped where ``sshd`` is not installed or a loopback sshd
+with ``shiftmule ca``. Skipped where ``sshd`` is not installed or a loopback sshd
 cannot serve this user (the baseline probe), so it never fails for environmental
-reasons; once the baseline passes, every Local-81 assertion is strict.
+reasons; once the baseline passes, every ShiftMule assertion is strict.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from local81.commands import ca as ca_cmd
-from local81.commands import playbook as pb_cmd
+from shiftmule.commands import ca as ca_cmd
+from shiftmule.commands import playbook as pb_cmd
 
 SSHD = shutil.which("sshd") or ("/usr/sbin/sshd" if os.path.exists("/usr/sbin/sshd") else None)
 pytestmark = pytest.mark.skipif(SSHD is None or not shutil.which("ssh-keygen"), reason="sshd/ssh-keygen not installed")
@@ -57,8 +57,8 @@ def fleet(tmp_path: Path, monkeypatch):
     user = getpass.getuser()
     monkeypatch.setenv("NO_COLOR", "1")
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
-    monkeypatch.delenv("LOCAL81_INVENTORY", raising=False)
-    monkeypatch.delenv("L81_SSH_INSECURE", raising=False)
+    monkeypatch.delenv("SHIFTMULE_INVENTORY", raising=False)
+    monkeypatch.delenv("SHIFTMULE_SSH_INSECURE", raising=False)
     monkeypatch.delenv("SSH_AUTH_SOCK", raising=False)
     monkeypatch.chdir(tmp_path)
     key, ca_dir, known = tmp_path / "id_ed25519", tmp_path / "ca", tmp_path / "known_hosts"
@@ -66,15 +66,15 @@ def fleet(tmp_path: Path, monkeypatch):
     assert ca_cmd.run_ca("init", ca_dir=str(ca_dir), no_passphrase=True, execute=True) == 0
     procs = []
     try:
-        jump_proc, jump_port = _start_sshd(tmp_path, "jump", ca_dir / "local81_user_ca.pub")
+        jump_proc, jump_port = _start_sshd(tmp_path, "jump", ca_dir / "shiftmule_user_ca.pub")
         procs.append(jump_proc)
-        target_proc, target_port = _start_sshd(tmp_path, "target", ca_dir / "local81_user_ca.pub")
+        target_proc, target_port = _start_sshd(tmp_path, "target", ca_dir / "shiftmule_user_ca.pub")
         procs.append(target_proc)
         for name, port in (("jump", jump_port), ("target", target_port)):
             pub = (tmp_path / f"{name}_host_key.pub").read_text().split()
             with known.open("a") as fh:
                 fh.write(f"[127.0.0.1]:{port} {pub[0]} {pub[1]}\n")
-        # Local-81 passes no UserKnownHostsFile of its own; point ssh at the test pins.
+        # ShiftMule passes no UserKnownHostsFile of its own; point ssh at the test pins.
         ssh_dir = tmp_path / "home" / ".ssh"
         ssh_dir.mkdir(parents=True)
         (ssh_dir / "config").write_text(f"Host *\n  UserKnownHostsFile {known}\n  GlobalKnownHostsFile /dev/null\n")

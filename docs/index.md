@@ -1,22 +1,23 @@
-# Local-81
-![Local-81 IT operators union seal](assets/local81-logo.png)
+# ShiftMule
 
-**Operators’ Local-81 — plan, deploy, audit, hold the line.**
+<img src="assets/shiftmule-grady.png" alt="Grady, the ShiftMule mascot" width="220">
 
-Local-81 is a lean, operator-readable deployment and runbook control plane for file sync, plan generation, deploy execution, diagnostics, and security-conscious operator workflows.
+**Agentless deployment and runbooks for Linux fleets.**
+Check the plan. Run the job. Leave a record.
 
-Support the line: Local-81 tee and mug runs may be offered for the Union Locals morale and welfare fund.
+ShiftMule runs your work on other machines over plain SSH and rsync, with nothing
+installed on them. Describe your hosts once, write a playbook you can read top to
+bottom, see exactly what a run would do before it does anything, and keep a
+tamper-evident record afterwards.
 
-## The name
-
-Local-81 is named in honor of the real **Local 81**, the bakery union local at the **Chef Pierre** plant in **Traverse City, Michigan** — the long-running pie bakery (est. 1922) where the members of Local 81 held the line for many years. The tool borrows that union-hall ethos: skilled work, dependable shifts, readable plans, and runs you can hand to the next operator. Every deploy is union made — planned, audited, and accountable.
+ShiftMule was called Local-81 until December 2026; the `local81` command still works.
 
 ## Start here
-- [Learn Local-81 in ten minutes](learn.md)
+- [Learn ShiftMule in ten minutes](learn.md)
 - [Quickstart](quickstart.md)
 - [Setup guide](setup-guide.md)
 - [Troubleshooting](troubleshooting.md)
-- [When to use Local-81](when-to-use-local81.md)
+- [When to use ShiftMule](when-to-use-shiftmule.md)
 
 ## Orchestrate hosts
 - [Playbooks](playbooks.md) — task types, expressions, run records

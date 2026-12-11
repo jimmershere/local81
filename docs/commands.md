@@ -1,4 +1,4 @@
-# Local-81 command reference
+# ShiftMule command reference
 
 Every command, option and behavior. New to the tool? Read
 [learn.md](learn.md) first — this page is for looking things up.
@@ -7,53 +7,53 @@ Every command, option and behavior. New to the tool? Read
 
 ```
 Orchestrate hosts (playbooks)
-  local81 start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate] [--dir DIR]
-  local81 ping  [PATTERN] [-i INVENTORY] [--forks N]
-  local81 hosts [PLAYBOOK] [-i INVENTORY] [--limit PATTERN] [--var K=V]
-  local81 lint  PLAYBOOK... [-i INVENTORY]
-  local81 run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes] [--quiet] [--no-record] [-i INVENTORY]
-  local81 exec  PATTERN [--apply] [--become] [--forks N] [-i INVENTORY] -- COMMAND
+  shiftmule start [--hosts CSV] [--user NAME] [--jump HOST] [--certificate] [--dir DIR]
+  shiftmule ping  [PATTERN] [-i INVENTORY] [--forks N]
+  shiftmule hosts [PLAYBOOK] [-i INVENTORY] [--limit PATTERN] [--var K=V]
+  shiftmule lint  PLAYBOOK... [-i INVENTORY]
+  shiftmule run   PLAYBOOK [--apply] [--limit PATTERN] [--var K=V] [--forks N] [--yes] [--quiet] [--no-record] [-i INVENTORY]
+  shiftmule exec  PATTERN [--apply] [--become] [--forks N] [-i INVENTORY] -- COMMAND
 
 SSH access
-  local81 keys <ensure|check|copy> [--path PATH] [--hosts CSV] [--hosts-file PATH] [--execute]
-  local81 onboard --hosts CSV [--hosts-file PATH] [--path PATH] [--execute]
-  local81 ca <init|trust|sign|status> [--ca-dir DIR] [--execute]
+  shiftmule keys <ensure|check|copy> [--path PATH] [--hosts CSV] [--hosts-file PATH] [--execute]
+  shiftmule onboard --hosts CSV [--hosts-file PATH] [--path PATH] [--execute]
+  shiftmule ca <init|trust|sign|status> [--ca-dir DIR] [--execute]
 
 Deploy files (plans)
-  local81 init [--import PATH] [--force] [--project NAME] [--guided]
-  local81 doctor [--plan PATH] [--fleet]
-  local81 plan [--scope NAME] [--format json] [--stdout] [--ci] [--summary]
-  local81 deploy (--plan PATH | --latest) [options]
-  local81 diff PLAN_A PLAN_B
-  local81 rollback RUN_ID [--execute]
-  local81 pull [--scope NAME] [--hosts host1,host2] [--rsync-opts OPTS] [--dry-run]
+  shiftmule init [--import PATH] [--force] [--project NAME] [--guided]
+  shiftmule doctor [--plan PATH] [--fleet]
+  shiftmule plan [--scope NAME] [--format json] [--stdout] [--ci] [--summary]
+  shiftmule deploy (--plan PATH | --latest) [options]
+  shiftmule diff PLAN_A PLAN_B
+  shiftmule rollback RUN_ID [--execute]
+  shiftmule pull [--scope NAME] [--hosts host1,host2] [--rsync-opts OPTS] [--dry-run]
 
 Observe and prove
-  local81 status
-  local81 history [--limit N]
-  local81 logs RUN_ID [--host NAME]
-  local81 audit <verify|root|show|prove|emit> [options]
-  local81 pull-logs [options]
-  local81 diag [options]
-  local81 scan PATH... [options]
+  shiftmule status
+  shiftmule history [--limit N]
+  shiftmule logs RUN_ID [--host NAME]
+  shiftmule audit <verify|root|show|prove|emit> [options]
+  shiftmule pull-logs [options]
+  shiftmule diag [options]
+  shiftmule scan PATH... [options]
 
 Govern and maintain
-  local81 compliance <report|inventory|harden-plan> [options]
-  local81 db <doctor|inventory|tools|monitor|diag|backup|report|audit> [options]
-  local81 schedule <add|list|remove|doctor> [options]
-  local81 gc [--keep N] [--max-age-days D] [--execute]
-  local81 hooks
-  local81 profiles
-  local81 profile create NAME
-  local81 ui <semaphore-render|n8n-render|stack-render> [options]
+  shiftmule compliance <report|inventory|harden-plan> [options]
+  shiftmule db <doctor|inventory|tools|monitor|diag|backup|report|audit> [options]
+  shiftmule schedule <add|list|remove|doctor> [options]
+  shiftmule gc [--keep N] [--max-age-days D] [--execute]
+  shiftmule hooks
+  shiftmule profiles
+  shiftmule profile create NAME
+  shiftmule ui <semaphore-render|n8n-render|stack-render> [options]
 ```
 
 Global option:
 
 ```
-local81 --profile PROFILE <command>
+shiftmule --profile PROFILE <command>
 ```
-Use `--profile` to apply a profile overlay from `.local81/profiles/` when the command supports it.
+Use `--profile` to apply a profile overlay from `.shiftmule/profiles/` when the command supports it.
 
 ### Rules that hold everywhere
 
@@ -62,7 +62,7 @@ Use `--profile` to apply a profile overlay from `.local81/profiles/` when the co
   `--execute`. `run` and `exec` accept `--execute` as an alias for `--apply`.
 - **Agentless.** Targets need `sshd`, `rsync` and a POSIX shell. Plan-based
   deploys also use `find` and `sha256sum`.
-- **No passwords.** `become` is `sudo -n`. Local-81 never prompts for, types or
+- **No passwords.** `become` is `sudo -n`. ShiftMule never prompts for, types or
   stores a sudo or SSH password.
 - **Unknown keys are errors** in playbooks, inventories and config.
 - **Colour** is used on a terminal; set `NO_COLOR=1` to turn it off.
@@ -85,9 +85,9 @@ error, never an empty successful run.
 
 ### The inventory
 
-Found in this order: `-i/--inventory PATH`, `$LOCAL81_INVENTORY`,
-`./inventory.yml`, `./inventory.yaml`, `./.local81/inventory.yml`,
-`./.local81/inventory.yaml`, `~/.config/local81/inventory.yml`. A file named
+Found in this order: `-i/--inventory PATH`, `$SHIFTMULE_INVENTORY`,
+`./inventory.yml`, `./inventory.yaml`, `./.shiftmule/inventory.yml`,
+`./.shiftmule/inventory.yaml`, `~/.config/shiftmule/inventory.yml`. A file named
 explicitly must exist; otherwise a missing inventory just means playbooks must
 carry inline hosts. Format and every key: [ssh-access.md](ssh-access.md).
 
@@ -95,22 +95,38 @@ carry inline hosts. Format and every key: [ssh-access.md](ssh-access.md).
 
 | Variable | Effect |
 | --- | --- |
-| `LOCAL81_INVENTORY` | Inventory path, when `-i` is not given. |
-| `L81_SSH_KEY` | Private key for hosts that name no `identity`. |
-| `L81_SSH_INSECURE=1` | Host-key policy `accept-new` for this command (first enrolment only). |
+| `SHIFTMULE_INVENTORY` | Inventory path, when `-i` is not given. |
+| `SHIFTMULE_SSH_KEY` | Private key for hosts that name no `identity`. |
+| `SHIFTMULE_SSH_INSECURE=1` | Host-key policy `accept-new` for this command (first enrolment only). |
 | `XDG_STATE_HOME` | Where run records go outside a project (default `~/.local/state`). |
 | `NO_COLOR` | Disable colour. |
 | any `NAME=value` | Readable in playbooks as `{{ NAME }}` (lowest precedence). |
 
+### Renamed from Local-81
+
+ShiftMule was called Local-81 until December 2026. Old setups keep working:
+
+| Before | Now | Still honoured? |
+| --- | --- | --- |
+| `local81 …` | `shiftmule …` | Yes — the old command runs and prints a one-line notice. |
+| `.local81/` | `.shiftmule/` | Yes — an existing directory is used in place through a `.shiftmule` symlink created on first use. |
+| `LOCAL81_INVENTORY`, `L81_SSH_KEY`, `L81_SSH_INSECURE` | `SHIFTMULE_INVENTORY`, `SHIFTMULE_SSH_KEY`, `SHIFTMULE_SSH_INSECURE` | Yes — read when the new name is unset. |
+| `~/.config/local81/inventory.yml` | `~/.config/shiftmule/inventory.yml` | Yes — used when the new file does not exist. |
+| `LOCAL81_PLAN`, `LOCAL81_RUN_ID`, … in hooks | `SHIFTMULE_PLAN`, `SHIFTMULE_RUN_ID`, … | Yes — hooks receive both. |
+| `local81.*` schema ids in plans and catalogs | `shiftmule.*` | Yes — accepted on read; new files use the new ids. |
+| `~/.config/local81/ca/`, `/etc/ssh/local81_user_ca.pub` | `~/.config/shiftmule/ca/`, `/etc/ssh/shiftmule_user_ca.pub` | **No** — move the CA and re-run `shiftmule ca trust`. |
+| `~/.local/state/local81/` | `~/.local/state/shiftmule/` | **No** — move the directory to keep run history together. |
+| compliance ids `L26-*` | `SM-*` | No — reports use the new ids. |
+
 ---
 
-## `local81 start`
+## `shiftmule start`
 
 Scaffold a first project: `inventory.yml` and a read-only `playbooks/hello.yml`.
 
 ```bash
-local81 start --hosts web1.example.com,web2.example.com --user deploy
-local81 start --hosts web1,web2 --jump ops@bastion.example.com --certificate
+shiftmule start --hosts web1.example.com,web2.example.com --user deploy
+shiftmule start --hosts web1,web2 --jump ops@bastion.example.com --certificate
 ```
 
 | Option | Meaning |
@@ -118,19 +134,19 @@ local81 start --hosts web1,web2 --jump ops@bastion.example.com --certificate
 | `--hosts CSV` | Hosts to list. Each short name is the part before the first dot. Without it a placeholder `web1` is written and a warning printed. |
 | `--user NAME` | Login user on the hosts. Default: your own user name. |
 | `--jump HOST` | Reach every host through this jump server (`[user@]host[:port]`). Adds the jump to the inventory with `jump: none` and sets it as the default. |
-| `--certificate` | Set the default `certificate:` to `~/.ssh/id_ed25519-cert.pub` (issue it with `local81 ca sign`). |
+| `--certificate` | Set the default `certificate:` to `~/.ssh/id_ed25519-cert.pub` (issue it with `shiftmule ca sign`). |
 | `--dir DIR` | Where to write. Default: the current directory. |
 
 Behavior: never overwrites an existing file — it says which were left alone.
 Prints the three commands to try next. Always exits `0`.
 
-## `local81 ping`
+## `shiftmule ping`
 
 Connect to hosts exactly as a playbook would, and explain any failure.
 
 ```bash
-local81 ping            # every host
-local81 ping web        # a group
+shiftmule ping            # every host
+shiftmule ping web        # a group
 ```
 
 | Option | Meaning |
@@ -147,13 +163,13 @@ the exact `ssh` command to try by hand. Read-only: it runs `echo` and
 `sudo -n true` on the target. Exits `1` if any host is unreachable or no
 inventory is found.
 
-## `local81 hosts`
+## `shiftmule hosts`
 
 Show hosts and how each is reached.
 
 ```bash
-local81 hosts                    # the whole inventory, with groups
-local81 hosts playbooks/web.yml  # only what this playbook targets
+shiftmule hosts                    # the whole inventory, with groups
+shiftmule hosts playbooks/web.yml  # only what this playbook targets
 ```
 
 | Option | Meaning |
@@ -166,12 +182,12 @@ local81 hosts playbooks/web.yml  # only what this playbook targets
 Columns: name, `user@address[:port]`, authentication (`certificate`, `key` or
 `ssh defaults`), route. Opens no connection.
 
-## `local81 lint`
+## `shiftmule lint`
 
 Validate one or more playbooks without touching a host.
 
 ```bash
-local81 lint playbooks/*.yml
+shiftmule lint playbooks/*.yml
 ```
 
 | Option | Meaning |
@@ -186,15 +202,15 @@ worth knowing: variables that must come from `--var` or the environment, every
 task (needs sudo). Exits `1` if any file has a problem. `run` lints first and
 refuses a playbook that fails.
 
-## `local81 run`
+## `shiftmule run`
 
 Run a playbook. **Dry run unless `--apply`.**
 
 ```bash
-local81 run playbooks/web.yml                          # print what would happen
-local81 run playbooks/web.yml --apply --limit web1     # one host first
-local81 run playbooks/web.yml --apply --forks 5 --var release=2026.13
-local81 run playbooks/nightly.yml --apply --yes --quiet   # timers, CI
+shiftmule run playbooks/web.yml                          # print what would happen
+shiftmule run playbooks/web.yml --apply --limit web1     # one host first
+shiftmule run playbooks/web.yml --apply --forks 5 --var release=2026.13
+shiftmule run playbooks/nightly.yml --apply --yes --quiet   # timers, CI
 ```
 
 | Option | Meaning |
@@ -225,28 +241,28 @@ Behavior:
   `unreachable`, or `planned` for a dry run — with task counts: `changed`,
   `ran` (a `shell`/`local` that ran; whether it changed anything is unknown),
   `ok`, `skipped`, `ignored`, `failed`.
-- An applied run writes `.local81/runs/<UTC-timestamp>-run/run.json` (mode
+- An applied run writes `.shiftmule/runs/<UTC-timestamp>-run/run.json` (mode
   `0600`) and appends a `playbook_run` event to the audit ledger. The record
   holds task names, types, statuses, return codes and seconds — never task
-  output. In a directory with no `.local81/`, records go to
-  `$XDG_STATE_HOME/local81/` instead.
+  output. In a directory with no `.shiftmule/`, records go to
+  `$XDG_STATE_HOME/shiftmule/` instead.
 
 Task types, attributes and the expression language: [playbooks.md](playbooks.md).
 
-## `local81 exec`
+## `shiftmule exec`
 
 Run one shell command on many hosts. **Dry run unless `--apply`.**
 
 ```bash
-local81 exec web --apply -- uptime
-local81 exec all --apply --become -- systemctl is-active ssh
-local81 exec 'db*' -- df -h /var        # dry run: shows the ssh command
+shiftmule exec web --apply -- uptime
+shiftmule exec all --apply --become -- systemctl is-active ssh
+shiftmule exec 'db*' -- df -h /var        # dry run: shows the ssh command
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `PATTERN` | Hosts to run on (inventory required). |
-| `-- COMMAND` | Everything after `--` is the remote command, verbatim; its own flags are not parsed by Local-81. |
+| `-- COMMAND` | Everything after `--` is the remote command, verbatim; its own flags are not parsed by ShiftMule. |
 | `--apply`, `--execute` | Actually run it. |
 | `--become` | Run under `sudo -n`. |
 | `--forks N` | Hosts at once. Default `5`. |
@@ -254,14 +270,14 @@ local81 exec 'db*' -- df -h /var        # dry run: shows the ssh command
 
 Output and exit codes are those of `run`. `exec` writes no run record.
 
-## `local81 keys`
+## `shiftmule keys`
 
 The control node's SSH key.
 
 ```bash
-local81 keys ensure --execute                    # create an ed25519 key if absent
-local81 keys check                               # presence, permissions, agent
-local81 keys copy --hosts web1,web2 --execute    # authorize it with ssh-copy-id
+shiftmule keys ensure --execute                    # create an ed25519 key if absent
+shiftmule keys check                               # presence, permissions, agent
+shiftmule keys copy --hosts web1,web2 --execute    # authorize it with ssh-copy-id
 ```
 
 | Option | Applies to | Meaning |
@@ -277,14 +293,14 @@ local81 keys copy --hosts web1,web2 --execute    # authorize it with ssh-copy-id
 `copy` is the one step where a host's password is typed — by you, into
 `ssh-copy-id`, once per host.
 
-## `local81 onboard`
+## `shiftmule onboard`
 
 Bring hosts to a usable state in one pass: key → `ssh-copy-id` → read-only
 uptime and tooling sweep → readiness report.
 
 ```bash
-local81 onboard --hosts web1,web2            # plan + read-only sweep
-local81 onboard --hosts web1,web2 --execute  # also create/copy the key
+shiftmule onboard --hosts web1,web2            # plan + read-only sweep
+shiftmule onboard --hosts web1,web2 --execute  # also create/copy the key
 ```
 
 | Option | Meaning |
@@ -296,21 +312,21 @@ local81 onboard --hosts web1,web2 --execute  # also create/copy the key
 | `--connect-timeout SECONDS` | Per-host SSH connect timeout. Default `5`. |
 | `--execute` | Generate and copy keys; without it, plan and sweep only. |
 
-## `local81 ca`
+## `shiftmule ca`
 
 SSH certificate authority: short-lived certificates instead of scattered keys.
 Background and the three-command setup: [ssh-access.md](ssh-access.md).
 
 ```bash
-local81 ca init --execute          # create the CA (asks for a passphrase)
-local81 ca trust all --execute     # hosts trust it
-local81 ca sign --execute          # certify your key for 16 hours
-local81 ca status                  # is my certificate still valid?
+shiftmule ca init --execute          # create the CA (asks for a passphrase)
+shiftmule ca trust all --execute     # hosts trust it
+shiftmule ca sign --execute          # certify your key for 16 hours
+shiftmule ca status                  # is my certificate still valid?
 ```
 
 | Option | Applies to | Meaning |
 | --- | --- | --- |
-| `--ca-dir DIR` | all | CA directory. Default `~/.config/local81/ca`. |
+| `--ca-dir DIR` | all | CA directory. Default `~/.config/shiftmule/ca`. |
 | `--execute` | `init`, `trust`, `sign` | Do it; otherwise the action is only planned. |
 | `--no-passphrase` | `init` | Create the CA key without a passphrase. For automation; prints a warning. |
 | `PATTERN` | `trust` | Hosts that should trust the CA. Default `all`. |
@@ -323,12 +339,12 @@ local81 ca status                  # is my certificate still valid?
 
 Behavior:
 
-- **`init`** writes `local81_user_ca` (mode `0600`) and `local81_user_ca.pub`.
+- **`init`** writes `shiftmule_user_ca` (mode `0600`) and `shiftmule_user_ca.pub`.
   If a CA exists it is left alone. Without `--no-passphrase` it needs a terminal
   to ask for the passphrase and refuses without one.
 - **`trust`** runs on each host under `sudo -n`: writes the CA *public* key to
-  `/etc/ssh/local81_user_ca.pub` and
-  `/etc/ssh/sshd_config.d/50-local81-user-ca.conf`, runs `sshd -t`, reloads sshd
+  `/etc/ssh/shiftmule_user_ca.pub` and
+  `/etc/ssh/sshd_config.d/50-shiftmule-user-ca.conf`, runs `sshd -t`, reloads sshd
   only if valid (otherwise removes the drop-in and reloads nothing), then
   confirms with `sshd -T` that the CA is in effect. Re-running is a no-op.
   `authorized_keys` is never touched. It stops with an explanation on a host
@@ -340,9 +356,9 @@ Behavior:
 
 ---
 
-## `local81 audit`
+## `shiftmule audit`
 
-The tamper-evident ledger at `.local81/audit/ledger.jsonl`. Every applied
+The tamper-evident ledger at `.shiftmule/audit/ledger.jsonl`. Every applied
 deploy and playbook run appends one hash-chained entry. Details:
 [audit-ledger.md](audit-ledger.md).
 
@@ -354,14 +370,14 @@ deploy and playbook run appends one hash-chained entry. Details:
 | `prove` | Emit and verify an inclusion proof for one entry. | `--run-id ID` or `--seq N`. |
 | `emit` | POST a signed receipt to a collector over HTTPS. | `--to URL`, `--dry-run` (print instead of send), `--hmac-key-ref REF`. |
 
-## `local81 ui`
+## `shiftmule ui`
 
 Render configuration for an external front end; the CLI stays the engine. See
 [ui-semaphore-n8n.md](ui-semaphore-n8n.md).
 
 | Subcommand | Does | Options |
 | --- | --- | --- |
-| `semaphore-render` | Semaphore project and template config (PostgreSQL 17, TLS). | `--db-host`, `--db-port` (5432), `--db-name` (semaphore), `--db-user` (semaphore), `--db-sslmode` (verify-full), `--db-password-ref REF`, `--key-custody local81\|vault\|semaphore`, `--accept-key-custody`, `--local81-bin`, `--out-dir`, `--catalog` |
+| `semaphore-render` | Semaphore project and template config (PostgreSQL 17, TLS). | `--db-host`, `--db-port` (5432), `--db-name` (semaphore), `--db-user` (semaphore), `--db-sslmode` (verify-full), `--db-password-ref REF`, `--key-custody shiftmule\|vault\|semaphore`, `--accept-key-custody`, `--shiftmule-bin`, `--out-dir`, `--catalog` |
 | `n8n-render` | One importable n8n workflow per catalog category. | `--catalog`, `--out-dir` |
 | `stack-render` | A runnable Semaphore + PostgreSQL stack, launcher page and fleet compose. | `--catalog`, `--db-password-ref REF`, `--out-dir` |
 
@@ -370,22 +386,22 @@ literals.
 
 ---
 
-## `local81 init`
+## `shiftmule init`
 
-Initializes the `.local81/` workspace directory structure and generates `config.ini` by importing a legacy `settings.cfg` or a modern config. Guided mode also writes a matching `config.yaml` mirror.
+Initializes the `.shiftmule/` workspace directory structure and generates `config.ini` by importing a legacy `settings.cfg` or a modern config. Guided mode also writes a matching `config.yaml` mirror.
 
 | Flag | Description |
 |---|---|
 | `--import PATH` | Path to legacy or modern config to import |
-| `--force` | Overwrite existing `.local81/config.ini` |
+| `--force` | Overwrite existing `.shiftmule/config.ini` |
 | `--project NAME` | Override project name in generated config |
 | `--guided` | Launch the interactive guided setup flow instead of importing config |
 
 ---
 
-## `local81 plan`
+## `shiftmule plan`
 
-Generates a deployment plan from `.local81/config.ini` and writes it to `.local81/plans/`.
+Generates a deployment plan from `.shiftmule/config.ini` and writes it to `.shiftmule/plans/`.
 
 | Flag | Description |
 |---|---|
@@ -408,7 +424,7 @@ step_id | type | timeout | status
 - `timeout` — per-step timeout in seconds, or `-` if not set
 - `status` — always `pending` for a newly generated plan
 
-The plan file is still written to `.local81/plans/` unless `--ci` is also set.
+The plan file is still written to `.shiftmule/plans/` unless `--ci` is also set.
 
 Example output:
 ```
@@ -419,11 +435,11 @@ scope:web:0003 | rsync | 30 | pending
 
 ---
 
-## `local81 deploy`
+## `shiftmule deploy`
 
 Executes a deployment plan.
 
-Before any steps run, deploy enforces the configured `[access]` policy from `.local81/config.ini`. A deploy is blocked when the current operator is denied by user/group policy or when selected plan steps include `remote_cmd` while `access.allow_remote_cmd = false`.
+Before any steps run, deploy enforces the configured `[access]` policy from `.shiftmule/config.ini`. A deploy is blocked when the current operator is denied by user/group policy or when selected plan steps include `remote_cmd` while `access.allow_remote_cmd = false`.
 
 | Flag | Description |
 |---|---|
@@ -452,20 +468,20 @@ rolling `--serial` batches, and each batch runs up to `--forks` hosts at once.
 After every batch the cumulative failure count is checked against `--max-fail`;
 once breached, remaining hosts are marked `skipped` and no new batch starts. A
 final summary reports `ok / changed / unchanged / failed / skipped`, and each
-host's steps are written to `.local81/runs/<run-id>/<host>.log` (view with
-`local81 logs <run-id> --host <host>`). See [Fleet execution](fleet.md).
+host's steps are written to `.shiftmule/runs/<run-id>/<host>.log` (view with
+`shiftmule logs <run-id> --host <host>`). See [Fleet execution](fleet.md).
 
 ### Recommended first live deploy
 
 ```bash
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --dry-run --fail-fast
-local81 deploy --plan .local81/plans/<plan-id>.plan.json --scope main --fail-fast
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --dry-run --fail-fast
+shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --fail-fast
 ```
 
 
 ---
 
-## `local81 db`
+## `shiftmule db`
 
 Manages database operational checks and reports for configured Oracle 19c, PostgreSQL 17, and SQLite targets.
 
@@ -484,31 +500,31 @@ Common options:
 
 | Flag | Description |
 |---|---|
-| `--config PATH` | Config file to read, default `.local81/config.ini` with YAML fallback |
+| `--config PATH` | Config file to read, default `.shiftmule/config.ini` with YAML fallback |
 | `--target NAME` | Restrict to one database target |
 | `--engine oracle19c|postgres17|sqlite` | Restrict by engine |
-| `--output-dir DIR` | Artifact root, default `.local81/db` |
+| `--output-dir DIR` | Artifact root, default `.shiftmule/db` |
 | `--format text|json` | Terminal output format |
 | `--quick` | Skip slower checks where supported |
 | `--execute` | Required for state-changing actions |
 | `--backup-path PATH` | Destination for executable SQLite backups |
 
-Reports are written under `.local81/db/<run-id>/summary.json` and `report.txt`.
+Reports are written under `.shiftmule/db/<run-id>/summary.json` and `report.txt`.
 
-Oracle and PostgreSQL support is intentionally CLI-oriented. Local-81 discovers tools and emits redacted command plans for SQL*Plus/SQLcl, RMAN, Data Pump, AHF/ORAchk, `psql`, native PostgreSQL backup tools, Barman, pgBackRest, exporters, and pgBadger without requiring live services in CI. SQLite uses Python stdlib `sqlite3` for read-only PRAGMA diagnostics and optional online backup.
+Oracle and PostgreSQL support is intentionally CLI-oriented. ShiftMule discovers tools and emits redacted command plans for SQL*Plus/SQLcl, RMAN, Data Pump, AHF/ORAchk, `psql`, native PostgreSQL backup tools, Barman, pgBackRest, exporters, and pgBadger without requiring live services in CI. SQLite uses Python stdlib `sqlite3` for read-only PRAGMA diagnostics and optional online backup.
 
 Examples:
 
 ```bash
-local81 db doctor
-local81 db tools --engine oracle19c
-local81 db diag --target app-sqlite --quick
-local81 db backup --target app-sqlite --backup-path .local81/db/app.sqlite.bak --execute
+shiftmule db doctor
+shiftmule db tools --engine oracle19c
+shiftmule db diag --target app-sqlite --quick
+shiftmule db backup --target app-sqlite --backup-path .shiftmule/db/app.sqlite.bak --execute
 ```
 
 ---
 
-## `local81 status`
+## `shiftmule status`
 
 Shows the current deployment run state:
 
@@ -519,11 +535,11 @@ Shows the current deployment run state:
 
 **State sources (in order of priority):**
 
-1. `~/.local81/state.json` — global state file (written by external integrations)
-2. `/tmp/local81-state.json` — fallback temp state file
-3. `.local81/runs/` — scans the latest `run.json` in the local project
+1. `~/.shiftmule/state.json` — global state file (written by external integrations)
+2. `/tmp/shiftmule-state.json` — fallback temp state file
+3. `.shiftmule/runs/` — scans the latest `run.json` in the local project
 
-**State file format** (`~/.local81/state.json`):
+**State file format** (`~/.shiftmule/state.json`):
 ```json
 {
   "last_run_id": "20260101T000000Z-12345",
@@ -535,7 +551,7 @@ Shows the current deployment run state:
 
 Example output:
 ```
-Local-81 status
+ShiftMule status
 ============
 
 Active runs:
@@ -550,7 +566,7 @@ Latest run:
 
 ---
 
-## `local81 pull`
+## `shiftmule pull`
 
 Pulls files back from remote hosts using the current project config.
 
@@ -565,7 +581,7 @@ Use this when you need reverse sync from a remote system back into the local wor
 
 ---
 
-## `local81 history`
+## `shiftmule history`
 
 Shows recent deployment runs, newest first.
 
@@ -575,7 +591,7 @@ Shows recent deployment runs, newest first.
 
 ---
 
-## `local81 pull-logs`
+## `shiftmule pull-logs`
 
 Collects remote application logs into a local destination folder.
 
@@ -588,7 +604,7 @@ Collects remote application logs into a local destination folder.
 | `--apache-path PATH` | Override Apache log path |
 
 After collection, `pull-logs` writes a Merkle integrity manifest
-(`.local81-integrity.json`) over the pulled tree and scans every file for
+(`.shiftmule-integrity.json`) over the pulled tree and scans every file for
 injection content. Logs from remote hosts are untrusted input: integrity
 proves the bytes are unchanged since capture, while the scan/sanitization is
 what neutralizes terminal-escape and prompt-injection payloads. See
@@ -596,7 +612,7 @@ what neutralizes terminal-escape and prompt-injection payloads. See
 
 ---
 
-## `local81 diag`
+## `shiftmule diag`
 
 Runs remote diagnostics against one or more hosts.
 
@@ -615,7 +631,7 @@ Runs remote diagnostics against one or more hosts.
 
 ---
 
-## `local81 logs`
+## `shiftmule logs`
 
 Shows detailed step-by-step output for a single run. `RUN_ID` may be a full run ID or an unambiguous prefix.
 
@@ -627,7 +643,7 @@ integrity.
 
 ---
 
-## `local81 scan`
+## `shiftmule scan`
 
 Merkle integrity + injection scan for untrusted log data. A standalone gateway
 over the same `log_safety` engine that guards `pull-logs` / `diag` / `logs`, so
@@ -649,7 +665,7 @@ Exit codes: `0` clean, `3` injection findings at/above the threshold, `4`
 integrity failure. Example as a CI gate over collected logs:
 
 ```bash
-local81 scan .local81/pulled-logs --verify --fail-on high
+shiftmule scan .shiftmule/pulled-logs --verify --fail-on high
 ```
 
 See `integrations/` for the n8n Log Guard workflow, the Claude Desktop MCP
@@ -658,35 +674,35 @@ server, and the `log-guard` Claude Code skill that wrap this engine, and
 
 ---
 
-## `local81 diff`
+## `shiftmule diff`
 
 Compares two generated plan files.
 
 Usage:
 
 ```bash
-local81 diff .local81/plans/old.plan.json .local81/plans/new.plan.json
+shiftmule diff .shiftmule/plans/old.plan.json .shiftmule/plans/new.plan.json
 ```
 
 Use this when you want a quick before/after check on plan generation changes.
 
 ---
 
-## `local81 schedule`
+## `shiftmule schedule`
 
 Renders operator-installable **systemd** `.service` + `.timer` units for
-recurring local81 commands. Local-81 never installs or runs a scheduler itself;
-it emits plain files into `.local81/schedules/` that you copy into
+recurring shiftmule commands. ShiftMule never installs or runs a scheduler itself;
+it emits plain files into `.shiftmule/schedules/` that you copy into
 `/etc/systemd/system`. See [Scheduling & triggers](scheduling.md).
 
 Subcommands:
 
 ```bash
-local81 schedule add NAME --command "<argv>" --on-calendar "<spec>" \
+shiftmule schedule add NAME --command "<argv>" --on-calendar "<spec>" \
     [--notify-url URL] [--description TEXT] [--working-dir DIR]
-local81 schedule list
-local81 schedule remove NAME
-local81 schedule doctor
+shiftmule schedule list
+shiftmule schedule remove NAME
+shiftmule schedule doctor
 ```
 
 The rendered wrapper runs the command under `flock -n`, so a slow run never
@@ -695,15 +711,15 @@ overlaps the next timer fire. An optional `--notify-url` becomes a best-effort
 
 ---
 
-## `local81 rollback`
+## `shiftmule rollback`
 
 Reverses a **completed** deploy run after the fact, using the per-step rollback
 commands recorded in its `run.json`. Like every mutating action it is **dry-run
 unless `--execute`**. See [Rollback](rollback.md).
 
 ```bash
-local81 rollback RUN_ID            # show the reverse plan only
-local81 rollback RUN_ID --execute  # apply it, writing a new rollback.json record
+shiftmule rollback RUN_ID            # show the reverse plan only
+shiftmule rollback RUN_ID --execute  # apply it, writing a new rollback.json record
 ```
 
 Only steps that recorded a concrete rollback command (today: a `cp -a` restore
@@ -713,15 +729,15 @@ surfaced as explicit **skips with a reason** — never silently treated as undon
 
 ---
 
-## `local81 gc`
+## `shiftmule gc`
 
-Prunes old run directories under `.local81/runs/` by **count** and/or **age**.
+Prunes old run directories under `.shiftmule/runs/` by **count** and/or **age**.
 Dry-run unless `--execute`.
 
 ```bash
-local81 gc --keep 20                 # preview: keep newest 20, drop the rest
-local81 gc --max-age-days 90         # preview: drop anything older than 90 days
-local81 gc --keep 20 --max-age-days 90 --execute
+shiftmule gc --keep 20                 # preview: keep newest 20, drop the rest
+shiftmule gc --max-age-days 90         # preview: drop anything older than 90 days
+shiftmule gc --keep 20 --max-age-days 90 --execute
 ```
 
 With both bounds set, a run survives only if it is within the newest `--keep`
@@ -729,25 +745,25 @@ With both bounds set, a run survives only if it is within the newest `--keep`
 
 ---
 
-## `local81 hooks`
+## `shiftmule hooks`
 
 Lists supported hook paths and whether each hook is installed and executable.
 
 ---
 
-## `local81 profiles`
+## `shiftmule profiles`
 
-Lists available profile overlays from `.local81/profiles/`.
-
----
-
-## `local81 profile create`
-
-Creates a scaffold profile file at `.local81/profiles/<name>.yaml`.
+Lists available profile overlays from `.shiftmule/profiles/`.
 
 ---
 
-## `local81 doctor`
+## `shiftmule profile create`
+
+Creates a scaffold profile file at `.shiftmule/profiles/<name>.yaml`.
+
+---
+
+## `shiftmule doctor`
 
 Checks environment health and optionally validates a plan file schema.
 
@@ -766,25 +782,25 @@ Checks environment health and optionally validates a plan file schema.
 | `binary:find` | PASS/FAIL | find in PATH |
 | `binary:sha256sum` | PASS/FAIL | sha256sum in PATH |
 | `binary:git` | PASS/WARN | git in PATH (warn if missing; only required for `workspace=git`) |
-| `dir:~/.local81` | PASS/WARN | global state dir readable+writable |
-| `dir:.local81` | PASS/WARN | project workspace dir |
-| `dir:.local81/plans` | PASS/WARN | plans dir |
-| `dir:.local81/runs` | PASS/WARN | runs dir |
-| `dir:.local81/state` | PASS/WARN | state dir |
+| `dir:~/.shiftmule` | PASS/WARN | global state dir readable+writable |
+| `dir:.shiftmule` | PASS/WARN | project workspace dir |
+| `dir:.shiftmule/plans` | PASS/WARN | plans dir |
+| `dir:.shiftmule/runs` | PASS/WARN | runs dir |
+| `dir:.shiftmule/state` | PASS/WARN | state dir |
 | `plan:json` | PASS/FAIL | plan file parses as valid JSON |
 | `plan:schema` | PASS/FAIL | required top-level keys present |
 | `plan:kind` | PASS/FAIL | `kind == "plan"` |
 | `plan:mode` | PASS/FAIL | `mode == "deploy"` |
-| `plan:schema_ver` | PASS/FAIL | `schema` is `local81.plan.v2` or `local81.plan.v0.1` |
+| `plan:schema_ver` | PASS/FAIL | `schema` is `shiftmule.plan.v2` or `shiftmule.plan.v0.1` |
 | `plan:scopes` | PASS/WARN | scopes list present and non-empty |
 | `plan:steps` | PASS/WARN | total step count across all scopes |
-| `config:schema` | PASS/WARN/FAIL | `.local81/config.ini` schema validation |
+| `config:schema` | PASS/WARN/FAIL | `.shiftmule/config.ini` schema validation |
 
 **Output format:**
 ```
 [PASS] binary:bash: /bin/bash
 [PASS] binary:python3: /usr/bin/python3
-[WARN] dir:.local81: does not exist
+[WARN] dir:.shiftmule: does not exist
 [FAIL] plan:kind: expected 'plan', got 'notaplan'
 ```
 
@@ -794,11 +810,11 @@ Exit code: `0` if all checks pass, `1` if any check is FAIL.
 
 ### `doctor --fleet`
 
-`local81 doctor --fleet` also live-probes each configured host over read-only SSH: reachability plus `python3`, `rsync` and `sha256sum`.
+`shiftmule doctor --fleet` also live-probes each configured host over read-only SSH: reachability plus `python3`, `rsync` and `sha256sum`.
 
-## `local81 compliance report`
+## `shiftmule compliance report`
 
-Prints a read-only operational hardening report mapped to selected NIST/CMS control themes. The report includes the existing Local-81 access-control policy checks plus optional local scanners for Linux OS configuration, web server settings, Java/Tomcat, JavaScript, Node.js, and Angular projects.
+Prints a read-only operational hardening report mapped to selected NIST/CMS control themes. The report includes the existing ShiftMule access-control policy checks plus optional local scanners for Linux OS configuration, web server settings, Java/Tomcat, JavaScript, Node.js, and Angular projects.
 
 This command reports evidence and recommendations; it does not certify a system or prove compliance.
 
@@ -830,24 +846,24 @@ Options:
 
 Exit code: `0` unless a failed finding meets `--fail-on`. Defaults to `--fail-on high`.
 
-## `local81 compliance inventory`
+## `shiftmule compliance inventory`
 
 Lists discovered compliance evidence candidates without judging them. This command is read-only and never fails due to hardening findings.
 
 Examples:
 
 ```bash
-local81 compliance inventory --path /srv/myapp
-local81 compliance inventory --path /srv/myapp --format json
+shiftmule compliance inventory --path /srv/myapp
+shiftmule compliance inventory --path /srv/myapp --format json
 ```
 
-## `local81 compliance harden-plan`
+## `shiftmule compliance harden-plan`
 
 Generates a non-mutating remediation plan from compliance findings. It prints recommended settings and manual review notes but does not edit files, change permissions, restart services, run `sudo`, install packages, or contact external services.
 
 Examples:
 
 ```bash
-local81 compliance harden-plan --scope linux --path /
-local81 compliance harden-plan --scope web --path /srv/myapp --format markdown
+shiftmule compliance harden-plan --scope linux --path /
+shiftmule compliance harden-plan --scope web --path /srv/myapp --format markdown
 ```

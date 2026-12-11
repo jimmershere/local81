@@ -1,4 +1,4 @@
-# Local-81 quickstart
+# ShiftMule quickstart
 
 From nothing to a run on a real host in about ten minutes. For the reasoning
 behind each step, read [learn.md](learn.md); for every option,
@@ -7,10 +7,10 @@ behind each step, read [learn.md](learn.md); for every option,
 ## 1. Install
 
 ```bash
-git clone https://github.com/jimmershere/local81.git && cd local81
+git clone https://github.com/jimmershere/shiftmule.git && cd shiftmule
 python3 -m venv .venv && .venv/bin/pip install -e .
-ln -s "$PWD/.venv/bin/local81" ~/.local/bin/local81
-local81 --help
+ln -s "$PWD/.venv/bin/shiftmule" ~/.local/bin/shiftmule
+shiftmule --help
 ```
 
 Needs Python 3.12+, `ssh` and `rsync`. Hosts need `sshd`, `rsync` and a shell.
@@ -19,7 +19,7 @@ Needs Python 3.12+, `ssh` and `rsync`. Hosts need `sshd`, `rsync` and a shell.
 
 ```bash
 mkdir ~/ops && cd ~/ops
-local81 start --hosts web1.example.com,web2.example.com --user deploy
+shiftmule start --hosts web1.example.com,web2.example.com --user deploy
 ```
 
 Writes `inventory.yml` and `playbooks/hello.yml`.
@@ -27,9 +27,9 @@ Writes `inventory.yml` and `playbooks/hello.yml`.
 ## 3. Get access
 
 ```bash
-local81 keys ensure --execute                                   # create a key if you have none
-local81 keys copy --hosts web1.example.com,web2.example.com --execute
-local81 ping all
+shiftmule keys ensure --execute                                   # create a key if you have none
+shiftmule keys copy --hosts web1.example.com,web2.example.com --execute
+shiftmule ping all
 ```
 
 `ping` must say `reachable` for every host before you go on. If it does not, it
@@ -39,8 +39,8 @@ keys: [ssh-access.md](ssh-access.md).
 ## 4. Dry run, then run
 
 ```bash
-local81 run playbooks/hello.yml            # prints the exact commands; connects to nothing
-local81 run playbooks/hello.yml --apply
+shiftmule run playbooks/hello.yml            # prints the exact commands; connects to nothing
+shiftmule run playbooks/hello.yml --apply
 ```
 
 ## 5. Write your own playbook
@@ -48,9 +48,9 @@ local81 run playbooks/hello.yml --apply
 Copy `playbooks/hello.yml`, change the tasks, then:
 
 ```bash
-local81 lint playbooks/mine.yml
-local81 run  playbooks/mine.yml --limit web1 --apply     # one host first
-local81 run  playbooks/mine.yml --apply
+shiftmule lint playbooks/mine.yml
+shiftmule run  playbooks/mine.yml --limit web1 --apply     # one host first
+shiftmule run  playbooks/mine.yml --apply
 ```
 
 Task types and examples: [playbooks.md](playbooks.md).
@@ -58,8 +58,8 @@ Task types and examples: [playbooks.md](playbooks.md).
 ## 6. See what happened
 
 ```bash
-local81 history --limit 5      # recent runs
-local81 audit verify           # the run log has not been edited
+shiftmule history --limit 5      # recent runs
+shiftmule audit verify           # the run log has not been edited
 ```
 
 ## Good first habits

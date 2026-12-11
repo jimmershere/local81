@@ -1,6 +1,6 @@
 # Secrets
 
-Local-81 never stores secret *literals*. Config and plans hold **references**;
+ShiftMule never stores secret *literals*. Config and plans hold **references**;
 the plaintext is fetched on demand at the control node and exists only in
 memory. This is the on-disk half of the "secrets never at rest" guardrail.
 
@@ -61,7 +61,7 @@ injecting an empty value.
 ## SOPS
 
 `sops://` references shell out to the `sops` binary (which must be on `PATH`),
-decrypt to JSON, and walk the dotted key path. Local-81 never re-implements the
+decrypt to JSON, and walk the dotted key path. ShiftMule never re-implements the
 crypto; the decrypted plaintext only lives in memory.
 
 ## Scrubbing
@@ -72,6 +72,6 @@ so a secret that flows through a command never lands on disk in cleartext.
 
 ## Doctor
 
-`local81 doctor` reports a `secrets:refs` line counting the managed references
+`shiftmule doctor` reports a `secrets:refs` line counting the managed references
 in your db config and confirming they parse. A malformed reference shows up as a
 blocking `[FAIL]`.

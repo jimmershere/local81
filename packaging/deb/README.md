@@ -1,12 +1,12 @@
-# Local-81 Debian package
-This directory builds an internal Ubuntu/Debian `.deb` package for Local-81.
+# ShiftMule Debian package
+This directory builds an internal Ubuntu/Debian `.deb` package for ShiftMule.
 ## Packaging model
 The package installs:
-- `/usr/bin/local81`, wrapper entrypoint
-- `/opt/local81/app`, application source and operator docs
-- `/opt/local81/venv`, isolated Python runtime populated during package build
-- `/etc/local81/local81.ini.example`, packaged config example
-- `/var/lib/local81`, reserved packaged runtime state directory
+- `/usr/bin/shiftmule`, wrapper entrypoint
+- `/opt/shiftmule/app`, application source and operator docs
+- `/opt/shiftmule/venv`, isolated Python runtime populated during package build
+- `/etc/shiftmule/shiftmule.ini.example`, packaged config example
+- `/var/lib/shiftmule`, reserved packaged runtime state directory
 ## Build prerequisites
 Expected on the build host:
 - `dpkg-deb`
@@ -24,9 +24,9 @@ Artifacts land under:
 packaging/deb/.debbuild/artifacts/
 ```
 ## Smoke test
-The smoke test extracts the package into a temporary directory and runs the packaged wrapper with `LOCAL81_HOME` pointed at the extracted payload, so it does not install into the host system:
+The smoke test extracts the package into a temporary directory and runs the packaged wrapper with `SHIFTMULE_HOME` pointed at the extracted payload, so it does not install into the host system:
 ```bash
-./packaging/deb/test-deb.sh packaging/deb/.debbuild/artifacts/local81_0.1.0-2_all.deb
+./packaging/deb/test-deb.sh packaging/deb/.debbuild/artifacts/shiftmule_0.1.0-2_all.deb
 ```
 
 ## Air-gapped / pip-free alternative

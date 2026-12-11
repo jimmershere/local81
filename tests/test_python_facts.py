@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from local81.connectors import LocalConnector
-from local81.facts import (
+from shiftmule.connectors import LocalConnector
+from shiftmule.facts import (
     command_probe,
     dir_state,
     file_state,
@@ -12,8 +12,8 @@ from local81.facts import (
     parse_service_state,
     service_state,
 )
-from local81.facts.probes import service_state_probe
-from local81.models import CommandResult
+from shiftmule.facts.probes import service_state_probe
+from shiftmule.models import CommandResult
 
 
 class MockConnector:

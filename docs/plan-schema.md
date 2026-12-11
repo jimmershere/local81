@@ -1,7 +1,7 @@
-# LOCAL-81 Plan Schema v2
+# SHIFTMULE Plan Schema v2
 
-`plan` emits `schema: "local81.plan.v2"`. v2 plans are a superset of the legacy
-`local81.plan.v0.1` format: every executable field (`type`, `host`, `cmd`,
+`plan` emits `schema: "shiftmule.plan.v2"`. v2 plans are a superset of the legacy
+`shiftmule.plan.v0.1` format: every executable field (`type`, `host`, `cmd`,
 `local_path`/`remote_path`, `rollback`, `checks`) is unchanged, so the executor,
 policy, and rollback machinery read a v2 plan exactly as before. What v2 adds is
 **desired-state metadata** on file and directory steps — an `op` and an `intent`
@@ -9,17 +9,17 @@ policy, and rollback machinery read a v2 plan exactly as before. What v2 adds is
 [desired-state.md](desired-state.md) for the convergence model and
 [schemas/plan.v2.schema.json](schemas/plan.v2.schema.json) for the JSON Schema.
 
-`deploy --check` and `doctor` still accept `local81.plan.v0.1` plans, so existing
+`deploy --check` and `doctor` still accept `shiftmule.plan.v0.1` plans, so existing
 plans keep working untouched.
 
 ## Top-level required keys
 
 ```json
 {
-  "local81_version": "0.1",
+  "shiftmule_version": "0.1",
   "kind": "plan",
   "mode": "deploy",
-  "schema": "local81.plan.v2",
+  "schema": "shiftmule.plan.v2",
   "plan_id": "20260101T000000Z-abc123",
   "created_at": "2026-01-01T00:00:00Z",
   "config_fingerprint": "sha256:<hex>",
@@ -95,6 +95,6 @@ never hide a needed change.
 
 ## Plan integrity and approval gates
 
-Generated plans include `config_fingerprint`, a `sha256:<64 lowercase hex>` digest of the config file used to build the plan. `local81 deploy --check` treats missing, malformed, or stale fingerprint metadata as warnings so operators can identify plans generated from older config without changing live deploy behavior.
+Generated plans include `config_fingerprint`, a `sha256:<64 lowercase hex>` digest of the config file used to build the plan. `shiftmule deploy --check` treats missing, malformed, or stale fingerprint metadata as warnings so operators can identify plans generated from older config without changing live deploy behavior.
 
 Approval-gate enforcement needs a product decision before it can become blocking deploy behavior. A future approval model should define who can approve a plan, what exact plan/config fingerprint is approved, how approvals expire, and whether emergency deploys can bypass the gate. Until those decisions are made, integrity diagnostics should remain advisory outside `deploy --check` validation.

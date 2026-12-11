@@ -20,7 +20,7 @@ GENERATED_PATTERNS = (
 )
 
 # Vendored third-party source (see vendor/README.md) is trusted upstream code,
-# kept byte-faithful; it is not subject to Local-81's source-style scans.
+# kept byte-faithful; it is not subject to ShiftMule's source-style scans.
 EXCLUDED_PREFIXES = ("vendor/",)
 
 TEXT_SUFFIXES = {
@@ -49,7 +49,7 @@ SECRET_PATTERNS = (
 )
 
 APPROVED_BASH_LC_CONTEXTS = {
-    ("src/local81/commands/deploy.py", "_run_shell"),
+    ("src/shiftmule/commands/deploy.py", "_run_shell"),
 }
 
 
@@ -168,11 +168,11 @@ def main() -> int:
         *_python_security_findings(scan_paths),
     ]
     if findings:
-        print("Local-81 security check failed:")
+        print("ShiftMule security check failed:")
         for finding in findings:
             print(f"  - {finding}")
         return 1
-    print("Local-81 security check passed.")
+    print("ShiftMule security check passed.")
     return 0
 
 

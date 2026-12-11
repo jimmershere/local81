@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from local81 import log_safety
-from local81.commands.logs import render_run_log
-from local81.commands.pull_logs import _record_and_scan
+from shiftmule import log_safety
+from shiftmule.commands.logs import render_run_log
+from shiftmule.commands.pull_logs import _record_and_scan
 
 
 # --- injection scanning -----------------------------------------------------

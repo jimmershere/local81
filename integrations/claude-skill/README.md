@@ -1,9 +1,9 @@
-# Local-81 Log Guard — Claude Code skill
+# ShiftMule Log Guard — Claude Code skill
 
 `log-guard/SKILL.md` is a [Claude Code skill](https://code.claude.com/docs)
 that teaches the agent to investigate logs, crash dumps, and error-tracker
 output **without acting on injected instructions** ("Agentjacking" defense),
-driving the `local81 scan` command and (when configured) the Log Guard MCP
+driving the `shiftmule scan` command and (when configured) the Log Guard MCP
 server.
 
 ## Install

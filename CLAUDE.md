@@ -2,30 +2,33 @@
 
 Guidance for AI agents and contributors working in this repository.
 
-## What Local-81 is
+## What ShiftMule is
 
-Local-81 is a lean, **operator-readable deploy and runbook control plane**, written
+ShiftMule is a lean, **operator-readable deploy and runbook control plane**, written
 as a Python 3.12+ CLI. It is **push-based over SSH + rsync** — not an agent daemon.
-A control node runs `local81`; target hosts only need `sshd`, `python3`, `rsync`,
+A control node runs `shiftmule`; target hosts only need `sshd`, `python3`, `rsync`,
 `find`, and `sha256sum`.
 
 ## Architecture map
 
-- `src/local81/cli.py` — argparse entrypoint (`local81 = local81.cli:main`).
-- `src/local81/commands/` — one module per command group: `init`, `doctor`,
+- `src/shiftmule/cli.py` — argparse entrypoint (`shiftmule = shiftmule.cli:main`).
+- `src/shiftmule/commands/` — one module per command group: `init`, `doctor`,
   `plan`, `deploy`, `pull`, `pull_logs`, `diag`, `db`, `compliance`, `history`,
   `logs`, `status`, `profiles`, `hooks`, `diff`, `guided`.
-- `src/local81/playbook/` — playbooks: `template.py` (strict `{{ }}` expressions),
+- `src/shiftmule/playbook/` — playbooks: `template.py` (strict `{{ }}` expressions),
   `inventory.py` (hosts, groups, jump/certificate SSH routing), `engine.py`
   (lint + runner). Commands: `playbook` (`run`/`lint`/`hosts`/`exec`/`ping`),
   `ca` (SSH certificate authority), `start` (scaffold). Playbook runs are dry-run
   unless `--apply` (alias `--execute`).
-- `src/local81/db/` — DB readiness/diag/backup for Oracle 19c, Postgres 17, SQLite.
-- `src/local81/compliance/` — read-only NIST/CMS-themed hardening scanners.
-- `src/local81/{config,state,models,runner,paths,policy,plan_integrity,...}.py` —
+- `src/shiftmule/legacy.py` — the ONLY module that knows the former name
+  (Local-81): `local81` command alias, `.local81/` adoption, old env vars and
+  schema ids. Never write the old spelling anywhere else.
+- `src/shiftmule/db/` — DB readiness/diag/backup for Oracle 19c, Postgres 17, SQLite.
+- `src/shiftmule/compliance/` — read-only NIST/CMS-themed hardening scanners.
+- `src/shiftmule/{config,state,models,runner,paths,policy,plan_integrity,...}.py` —
   core: config parsing/validation, run state, plan/exec runner, access policy.
-- `bin/local81` — source-tree launcher dispatching into the Python CLI.
-- `.local81/` (runtime) — `config.ini` + `config.yaml`, `plans/`, `runs/`, `state/`,
+- `bin/shiftmule` — source-tree launcher dispatching into the Python CLI.
+- `.shiftmule/` (runtime) — `config.ini` + `config.yaml`, `plans/`, `runs/`, `state/`,
   `logs/`. Artifacts are owner-only (`0700` dirs, `0600` files).
 - `docs/` — operator docs + `config-schema.md`, `plan-schema.md`, `commands.md`.
 - `packaging/` — Debian + RPM scaffolds.
@@ -60,4 +63,4 @@ CI (`.github/workflows/ci.yml`) runs `make test`, `make python-test`, and
   any index/DB indexes files, it never replaces them.
 - **Honesty over magic.** Non-idempotent, non-rollbackable, and always-run steps
   are labeled, never hidden.
-- **Secrets never at rest** in anything Local-81 writes (plans, manifests, logs).
+- **Secrets never at rest** in anything ShiftMule writes (plans, manifests, logs).

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from local81 import ledger
-from local81.commands.audit import run_audit
-from local81.commands.deploy import run_deploy
-from local81.ledger import Signer
+from shiftmule import ledger
+from shiftmule.commands.audit import run_audit
+from shiftmule.commands.deploy import run_deploy
+from shiftmule.ledger import Signer
 
 
 # --- chain ----------------------------------------------------------------
@@ -108,7 +108,7 @@ def test_deploy_appends_verifiable_ledger_entry(tmp_path: Path, monkeypatch, cap
     monkeypatch.chdir(tmp_path)
     plan = tmp_path / "plan.json"
     plan.write_text(json.dumps({
-        "schema": "local81.plan.v0.1", "kind": "plan", "mode": "deploy", "plan_id": "p1",
+        "schema": "shiftmule.plan.v0.1", "kind": "plan", "mode": "deploy", "plan_id": "p1",
         "scopes": [{"scope": "web", "steps": [
             {"id": "scope:web:0001", "type": "rsync", "host": "local", "cmd": "printf ok"}]}],
     }), encoding="utf-8")
@@ -141,7 +141,7 @@ class _Collector(BaseHTTPRequestHandler):
 
 def test_audit_emit_posts_signed_receipt(tmp_path: Path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("L81_AUDIT_KEY", "supersecretkey")
+    monkeypatch.setenv("SHIFTMULE_AUDIT_KEY", "supersecretkey")
     ledger.append_event({"kind": "deploy_run", "run_id": "R1"}, ts="t0", root=tmp_path)
 
     _Collector.received.clear()
@@ -149,7 +149,7 @@ def test_audit_emit_posts_signed_receipt(tmp_path: Path, monkeypatch, capsys) ->
     threading.Thread(target=server.serve_forever, daemon=True).start()
     host, port = server.server_address
     try:
-        rc = run_audit("emit", to_url=f"http://{host}:{port}/receipts", hmac_key_ref="env://L81_AUDIT_KEY")
+        rc = run_audit("emit", to_url=f"http://{host}:{port}/receipts", hmac_key_ref="env://SHIFTMULE_AUDIT_KEY")
     finally:
         server.shutdown()
 

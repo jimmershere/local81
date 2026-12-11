@@ -6,14 +6,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from local81.secrets import (
+from shiftmule.secrets import (
     DelineaClient,
     SecretForbiddenError,
     SecretNotFoundError,
     SecretResolver,
     parse_ref,
 )
-from local81.secrets.errors import SecretRefSyntaxError
+from shiftmule.secrets.errors import SecretRefSyntaxError
 
 
 # --- ref parsing -----------------------------------------------------------

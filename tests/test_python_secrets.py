@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from local81.secrets import (
+from shiftmule.secrets import (
     BaoClient,
     SecretForbiddenError,
     SecretNotFoundError,

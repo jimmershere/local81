@@ -3,12 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local81 import onboarding
-from local81.commands.keys import run_keys
-from local81.commands.onboard import run_onboard
-from local81.models import CommandResult
-from local81.onboarding import copy_id_argv, ensure_key, key_paths, parse_host_list
-from local81.ssh import SshOptions
+from shiftmule import onboarding
+from shiftmule.commands.keys import run_keys
+from shiftmule.commands.onboard import run_onboard
+from shiftmule.models import CommandResult
+from shiftmule.onboarding import copy_id_argv, ensure_key, key_paths, parse_host_list
+from shiftmule.ssh import SshOptions
 
 
 # ---------------------------------------------------------------------------
@@ -136,10 +136,10 @@ def test_onboard_plan_writes_report_and_no_mutation(tmp_path: Path, monkeypatch,
     assert rc == 0
     assert "would generate" in out  # key not created in plan mode
     assert not (tmp_path / "id_ed25519").exists()
-    reports = list((tmp_path / ".local81" / "reports").glob("onboard-*.json"))
+    reports = list((tmp_path / ".shiftmule" / "reports").glob("onboard-*.json"))
     assert len(reports) == 1
     payload = json.loads(reports[0].read_text(encoding="utf-8"))
-    assert payload["schema"] == "local81.onboard.v0.1"
+    assert payload["schema"] == "shiftmule.onboard.v0.1"
     assert payload["execute"] is False
     assert {h["host"] for h in payload["hosts"]} == {"web1", "web2"}
     # plan mode records intended ssh-copy-id but did not execute it
@@ -150,7 +150,7 @@ def test_onboard_plan_writes_report_and_no_mutation(tmp_path: Path, monkeypatch,
 # doctor --fleet
 # ---------------------------------------------------------------------------
 
-_FLEET_CONFIG = """[local81]
+_FLEET_CONFIG = """[shiftmule]
 version = 0.1
 project = test
 
@@ -169,10 +169,10 @@ servers = web1,web2
 
 
 def test_doctor_fleet_probes_configured_hosts(tmp_path: Path, monkeypatch, capsys) -> None:
-    from local81.commands import doctor
+    from shiftmule.commands import doctor
 
-    (tmp_path / ".local81").mkdir(parents=True)
-    (tmp_path / ".local81" / "config.ini").write_text(_FLEET_CONFIG.format(src=tmp_path / "src"), encoding="utf-8")
+    (tmp_path / ".shiftmule").mkdir(parents=True)
+    (tmp_path / ".shiftmule" / "config.ini").write_text(_FLEET_CONFIG.format(src=tmp_path / "src"), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
     def fake_probe(host, ssh_opts=None, *, connect_timeout=5):
@@ -198,7 +198,7 @@ def test_doctor_fleet_probes_configured_hosts(tmp_path: Path, monkeypatch, capsy
 # ---------------------------------------------------------------------------
 
 def test_cli_parses_keys_and_onboard_and_fleet() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
 
     parser = build_parser()
     a = parser.parse_args(["keys", "copy", "--hosts", "web1,web2", "--execute"])

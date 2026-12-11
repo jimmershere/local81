@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from local81.rollback import (
+from shiftmule.rollback import (
     build_rollback_plan,
     reversible_steps,
     render_rollback_summary,

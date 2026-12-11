@@ -4,10 +4,10 @@ import sqlite3
 from argparse import Namespace
 from pathlib import Path
 
-from local81.config import validate_config
-from local81.db.config import load_database_targets
-from local81.db.redaction import redact_mapping
-from local81.db.runner import run_database_command
+from shiftmule.config import validate_config
+from shiftmule.db.config import load_database_targets
+from shiftmule.db.redaction import redact_mapping
+from shiftmule.db.runner import run_database_command
 
 
 def test_redacts_literal_secret_keys() -> None:
@@ -51,7 +51,7 @@ service_ref = bao://secret/prod/db#password
 def test_rejects_malformed_managed_ref(tmp_path: Path) -> None:
     import pytest
 
-    from local81.db.config import DatabaseConfigError
+    from shiftmule.db.config import DatabaseConfigError
 
     cfg = tmp_path / "config.ini"
     cfg.write_text(
@@ -83,20 +83,20 @@ service_ref = my-plain-service
 
 
 def test_validate_config_rejects_literal_database_password(tmp_path: Path) -> None:
-    local81 = tmp_path / ".local81"
-    local81.mkdir()
-    cfg = local81 / "config.ini"
+    shiftmule = tmp_path / ".shiftmule"
+    shiftmule.mkdir()
+    cfg = shiftmule / "config.ini"
     cfg.write_text(
         """
-[local81]
+[shiftmule]
 version = 0.1
 project = db-test
 default_scope = main
-state_dir = .local81/state
-plans_dir = .local81/plans
-runs_dir = .local81/runs
-logs_dir = .local81/logs
-lock_file = .local81/local81.lock
+state_dir = .shiftmule/state
+plans_dir = .shiftmule/plans
+runs_dir = .shiftmule/runs
+logs_dir = .shiftmule/logs
+lock_file = .shiftmule/shiftmule.lock
 require_plan_for_deploy = true
 fail_fast = true
 max_parallel = 1
@@ -114,7 +114,7 @@ backup_suffix = .bkp
 remote_mkdir = true
 dry_run_default = false
 log_hosts =
-log_dest_dir = .local81/pulled-logs
+log_dest_dir = .shiftmule/pulled-logs
 jboss_log_path =
 apache_log_path =
 

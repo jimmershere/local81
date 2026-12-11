@@ -3,14 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local81.commands.rollback import run_rollback
+from shiftmule.commands.rollback import run_rollback
 
 
 def _write_run(runs_dir: Path, run_id: str, steps: list[dict]) -> None:
     run_dir = runs_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     data = {
-        "schema": "local81.run.v0.1",
+        "schema": "shiftmule.run.v0.1",
         "run_id": run_id,
         "plan_id": "plan-1",
         "rc": 0,
@@ -70,7 +70,7 @@ def test_rollback_execute_writes_record(tmp_path, capsys) -> None:
     new_dirs = [p for p in runs_dir.iterdir() if p.name != "r1"]
     assert len(new_dirs) == 1
     record = json.loads((new_dirs[0] / "rollback.json").read_text(encoding="utf-8"))
-    assert record["schema"] == "local81.rollback.v0.1"
+    assert record["schema"] == "shiftmule.rollback.v0.1"
     assert record["source_run_id"] == "r1"
     assert len(record["restored"]) == 2
     assert all(r["rc"] == 0 for r in record["restored"])

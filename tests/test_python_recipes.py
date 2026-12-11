@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from local81.recipes import CatalogError, load_catalog
+from shiftmule.recipes import CatalogError, load_catalog
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "recipes" / "fleet10.yaml"
 
@@ -48,7 +48,7 @@ def test_bad_schema_rejected(tmp_path: Path) -> None:
 
 def test_duplicate_recipe_key_rejected(tmp_path: Path) -> None:
     p = _write(tmp_path, """
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 recipes:
   - { key: a, port: 2201 }
   - { key: a, port: 2202 }
@@ -59,7 +59,7 @@ recipes:
 
 def test_duplicate_port_rejected(tmp_path: Path) -> None:
     p = _write(tmp_path, """
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 recipes:
   - { key: a, port: 2201 }
   - { key: b, port: 2201 }
@@ -70,7 +70,7 @@ recipes:
 
 def test_group_member_must_exist(tmp_path: Path) -> None:
     p = _write(tmp_path, """
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 recipes:
   - { key: a, port: 2201 }
 groups:
@@ -82,7 +82,7 @@ groups:
 
 def test_undeclared_parameter_placeholder_rejected(tmp_path: Path) -> None:
     p = _write(tmp_path, """
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 recipes:
   - { key: a, port: 2201 }
 categories:
@@ -96,7 +96,7 @@ categories:
 
 def test_enum_parameter_needs_choices(tmp_path: Path) -> None:
     p = _write(tmp_path, """
-schema: local81.recipes.v1
+schema: shiftmule.recipes.v1
 recipes:
   - { key: a, port: 2201 }
 parameters:

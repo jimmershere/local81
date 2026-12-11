@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local81.commands.doctor import _plan_checks, _secrets_checks, run_doctor
+from shiftmule.commands.doctor import _plan_checks, _secrets_checks, run_doctor
 
 
 def test_plan_checks_valid(tmp_path: Path) -> None:
@@ -11,7 +11,7 @@ def test_plan_checks_valid(tmp_path: Path) -> None:
     plan.write_text(json.dumps({
         "kind": "plan",
         "mode": "deploy",
-        "schema": "local81.plan.v0.1",
+        "schema": "shiftmule.plan.v0.1",
         "plan_id": "p1",
         "scopes": [{"scope": "a", "steps": [{"id": "1"}]}],
     }), encoding="utf-8")
@@ -39,9 +39,9 @@ def test_secrets_checks_no_config_is_silent(tmp_path: Path, monkeypatch) -> None
 
 def test_secrets_checks_counts_managed_refs(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
-    local81 = tmp_path / ".local81"
-    local81.mkdir()
-    (local81 / "config.ini").write_text(
+    shiftmule = tmp_path / ".shiftmule"
+    shiftmule.mkdir()
+    (shiftmule / "config.ini").write_text(
         """
 [database "local"]
 engine = sqlite
@@ -59,9 +59,9 @@ service_ref = bao://secret/prod/db#password
 
 def test_secrets_checks_reports_unparseable_config(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
-    local81 = tmp_path / ".local81"
-    local81.mkdir()
-    (local81 / "config.ini").write_text("[scope \"web\"]\na = 1\n[scope \"web\"]\na = 2\n", encoding="utf-8")
+    shiftmule = tmp_path / ".shiftmule"
+    shiftmule.mkdir()
+    (shiftmule / "config.ini").write_text("[scope \"web\"]\na = 1\n[scope \"web\"]\na = 2\n", encoding="utf-8")
     results = _secrets_checks()
     assert len(results) == 1
     assert results[0].name == "secrets:refs"
@@ -73,6 +73,6 @@ def test_run_doctor_warns_for_missing_project_dirs(tmp_path: Path, monkeypatch, 
     monkeypatch.chdir(tmp_path)
     rc = run_doctor()
     out = capsys.readouterr().out
-    assert "dir:.local81" in out
+    assert "dir:.shiftmule" in out
     assert "[WARN]" in out
     assert rc in (0, 1)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from local81.facts.models import DirState, FileState, PackageState, ServiceState
-from local81.ops import (
+from shiftmule.facts.models import DirState, FileState, PackageState, ServiceState
+from shiftmule.ops import (
     ACTION_CREATE,
     ACTION_NONE,
     ACTION_UPDATE,

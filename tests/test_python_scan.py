@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local81 import log_safety
-from local81.commands.scan import run_scan
+from shiftmule import log_safety
+from shiftmule.commands.scan import run_scan
 
 
 def _seed(base: Path) -> None:
@@ -58,7 +58,7 @@ def test_scan_json_report(tmp_path: Path, capsys) -> None:
     rc = run_scan([str(tmp_path)], as_json=True)
     out = capsys.readouterr().out
     report = json.loads(out)
-    assert report["schema"] == "local81.scan.v0.1"
+    assert report["schema"] == "shiftmule.scan.v0.1"
     assert report["exit_code"] == rc == 3
     flagged = [f for f in report["files"] if f["findings"]]
     assert any(f["max_severity"] == "high" for f in flagged)
@@ -74,7 +74,7 @@ def test_scan_sanitize_to_writes_inert_copies(tmp_path: Path) -> None:
 
 
 def test_cli_scan_command_parses() -> None:
-    from local81.cli import build_parser
+    from shiftmule.cli import build_parser
 
     parser = build_parser()
     args = parser.parse_args([

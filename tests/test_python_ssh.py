@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from local81 import connectors
-from local81.config import load_config, validate_config
-from local81.connectors import SshConnector
-from local81.ssh import SshOptions
+from shiftmule import connectors
+from shiftmule.config import load_config, validate_config
+from shiftmule.connectors import SshConnector
+from shiftmule.ssh import SshOptions
 
 
 # ---------------------------------------------------------------------------
@@ -105,7 +105,7 @@ def test_connector_default_is_unchanged(monkeypatch) -> None:
 # Config integration
 # ---------------------------------------------------------------------------
 
-_MINIMAL = """[local81]
+_MINIMAL = """[shiftmule]
 version = 0.1
 project = test
 
@@ -127,8 +127,8 @@ servers = web1
 
 
 def test_load_config_exposes_ssh_options(tmp_path: Path, monkeypatch) -> None:
-    (tmp_path / ".local81").mkdir(parents=True)
-    (tmp_path / ".local81" / "config.ini").write_text(_MINIMAL.format(src=tmp_path / "src"), encoding="utf-8")
+    (tmp_path / ".shiftmule").mkdir(parents=True)
+    (tmp_path / ".shiftmule" / "config.ini").write_text(_MINIMAL.format(src=tmp_path / "src"), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     cfg = load_config()
     opts = cfg.ssh_options()
@@ -139,14 +139,14 @@ def test_load_config_exposes_ssh_options(tmp_path: Path, monkeypatch) -> None:
 
 
 def _ssh_findings(tmp_path: Path) -> list:
-    monkeypatch_path = tmp_path / ".local81" / "config.ini"
+    monkeypatch_path = tmp_path / ".shiftmule" / "config.ini"
     findings = validate_config(monkeypatch_path)
     return [f for f in findings if "ssh" in f.detail.lower() and f.level == "FAIL"]
 
 
 def test_validate_config_accepts_valid_ssh(tmp_path: Path) -> None:
-    (tmp_path / ".local81").mkdir(parents=True)
-    (tmp_path / ".local81" / "config.ini").write_text(_MINIMAL.format(src=tmp_path / "src"), encoding="utf-8")
+    (tmp_path / ".shiftmule").mkdir(parents=True)
+    (tmp_path / ".shiftmule" / "config.ini").write_text(_MINIMAL.format(src=tmp_path / "src"), encoding="utf-8")
     # No [ssh]-specific FAIL findings for a valid section.
     assert _ssh_findings(tmp_path) == []
 
@@ -154,8 +154,8 @@ def test_validate_config_accepts_valid_ssh(tmp_path: Path) -> None:
 def test_validate_config_rejects_bad_ssh(tmp_path: Path) -> None:
     bad = _MINIMAL.replace("strict_host_key_checking = accept-new", "strict_host_key_checking = maybe")
     bad = bad.replace("port = 2222", "port = notaport")
-    (tmp_path / ".local81").mkdir(parents=True)
-    (tmp_path / ".local81" / "config.ini").write_text(bad.format(src=tmp_path / "src"), encoding="utf-8")
+    (tmp_path / ".shiftmule").mkdir(parents=True)
+    (tmp_path / ".shiftmule" / "config.ini").write_text(bad.format(src=tmp_path / "src"), encoding="utf-8")
     details = " ".join(f.detail for f in _ssh_findings(tmp_path))
     assert "strict_host_key_checking" in details
     assert "port" in details
