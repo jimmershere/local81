@@ -81,10 +81,14 @@ def test_old_command_name_announces_the_rename(argv0: str, expected: bool, capsy
 
 def test_closed_pipe_ends_quietly() -> None:
     """`shiftmule help | head -1` must not print a traceback."""
+    import os
     import subprocess
     import sys
 
-    proc = subprocess.run(
-        f"{sys.executable} -m shiftmule.cli help | head -1", shell=True, capture_output=True, text=True,
-        env={**__import__("os").environ, "PYTHONPATH": "src"})
-    assert proc.stdout.startswith("ShiftMule") and "Traceback" not in proc.stderr and "BrokenPipe" not in proc.stderr
+    proc = subprocess.Popen([sys.executable, "-m", "shiftmule.cli", "help"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, env={**os.environ, "PYTHONPATH": "src", "PYTHONUNBUFFERED": "1"})
+    first = proc.stdout.readline()
+    proc.stdout.close()  # the reader goes away, as `head -1` does
+    stderr = proc.stderr.read()
+    proc.wait(timeout=20)
+    assert first.startswith("ShiftMule") and "Traceback" not in stderr and "BrokenPipe" not in stderr
