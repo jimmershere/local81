@@ -2,6 +2,8 @@
 
 Thanks for taking a look at ShiftMule.
 
+The same guide, with a code map and docs-site instructions, is on the site: <https://jimmershere.github.io/shiftmule/contributing.html>.
+
 ShiftMule is meant to be practical, operator-friendly, and easy to reason about under pressure. Contributions are welcome when they make the tool simpler, tougher, clearer, or more useful for real deployment work.
 
 ## Good contribution types

@@ -8,6 +8,13 @@
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg" alt="Python"></a>
 </p>
 
+<p align="center">
+  <b><a href="https://jimmershere.github.io/shiftmule/">Documentation</a></b> ·
+  <a href="https://jimmershere.github.io/shiftmule/tour.html">See it run</a> ·
+  <a href="https://jimmershere.github.io/shiftmule/quickstart.html">Quickstart</a> ·
+  <a href="https://jimmershere.github.io/shiftmule/contributing.html">Contribute</a>
+</p>
+
 ShiftMule runs your work on other machines over plain **SSH + rsync**, with **no agent or daemon on your hosts**. Describe your hosts once, write a playbook you can read top to bottom, and see exactly what a run would do before it does anything. Every applied run is recorded in a tamper-evident audit ledger.
 
 ## Ten-minute start

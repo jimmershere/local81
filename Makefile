@@ -1,4 +1,4 @@
-.PHONY: test compile shell-test full-shell-test python-test lint format-check security-check quality ci package-deb package-rpm package-rpm-container test-rpm-package zipapp clean-generated
+.PHONY: test compile shell-test full-shell-test python-test lint format-check security-check quality ci package-deb package-rpm package-rpm-container test-rpm-package zipapp clean-generated docs docs-serve
 
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then printf '%s' .venv/bin/python; else printf '%s' python3; fi)
 BASELINE_SHELL_TESTS := \
@@ -85,3 +85,10 @@ test-rpm-package:
 clean-generated:
 	find src tests -type d \( -name __pycache__ -o -name .pytest_cache -o -name .mypy_cache -o -name .ruff_cache \) -prune -exec rm -rf {} +
 	find src tests -type f -name '*.pyc' -delete
+
+# Documentation site (needs: pip install -e '.[docs]').
+docs:
+	$(PYTHON) -m mkdocs build --strict
+
+docs-serve:
+	$(PYTHON) -m mkdocs serve

@@ -2,6 +2,7 @@
 ShiftMule currently keeps deployment behavior stable while reducing command execution risk through inventory, diagnostics, and security checks.
 ## Approved execution paths
 The following Python execution paths are known and intentional:
+
 - `src/shiftmule/commands/deploy.py` `_run_shell`: executes plan step `cmd` strings through `bash -lc`. This is the only approved local shell interpreter site because existing plan steps are stored as shell command strings and may include pipes, redirection, rollback snippets, or generated `ssh`/`rsync` commands.
 - `src/shiftmule/commands/deploy.py` `_run_remote`: executes `ssh <host> <command>` with argv form for `remote_cmd` steps.
 - `src/shiftmule/hooks.py` `run_hook`: executes owner-controlled hook files under `.shiftmule/hooks` with `bash <path>`.

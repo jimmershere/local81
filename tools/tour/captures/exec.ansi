@@ -1,0 +1,16 @@
+
+[1m[36m══ web1  deploy@web1.example.com [0m
+[1m── uptime[0m
+[34m  ·[0m $ uptime
+      07:15:14 up 15 days, 20:14,  2 users,  load average: 1.06, 0.99, 0.99
+[32m  ✔[0m uptime (rc=0)
+
+[1m[36m══ web2  deploy@web2.example.com [0m
+[1m── uptime[0m
+[34m  ·[0m $ uptime
+      12:15:15 up 1 day, 13:26,  2 users,  load average: 0.55, 0.71, 0.80
+[32m  ✔[0m uptime (rc=0)
+[1m── Summary[0m
+  [32m✔[0m web1             ok          changed=0 ran=1 ok=0 skipped=0 ignored=0 failed=0
+  [32m✔[0m web2             ok          changed=0 ran=1 ok=0 skipped=0 ignored=0 failed=0
+

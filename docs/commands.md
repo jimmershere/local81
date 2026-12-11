@@ -53,6 +53,7 @@ Global option:
 ```
 shiftmule --profile PROFILE <command>
 ```
+
 Use `--profile` to apply a profile overlay from `.shiftmule/profiles/` when the command supports it.
 
 ### Rules that hold everywhere
@@ -427,6 +428,7 @@ step_id | type | timeout | status
 The plan file is still written to `.shiftmule/plans/` unless `--ci` is also set.
 
 Example output:
+
 ```
 scope:web:0001 | mkdir | - | pending
 scope:web:0002 | rsync | - | pending
@@ -540,6 +542,7 @@ Shows the current deployment run state:
 3. `.shiftmule/runs/` — scans the latest `run.json` in the local project
 
 **State file format** (`~/.shiftmule/state.json`):
+
 ```json
 {
   "last_run_id": "20260101T000000Z-12345",
@@ -550,6 +553,7 @@ Shows the current deployment run state:
 ```
 
 Example output:
+
 ```
 ShiftMule status
 ============
@@ -797,6 +801,7 @@ Checks environment health and optionally validates a plan file schema.
 | `config:schema` | PASS/WARN/FAIL | `.shiftmule/config.ini` schema validation |
 
 **Output format:**
+
 ```
 [PASS] binary:bash: /bin/bash
 [PASS] binary:python3: /usr/bin/python3

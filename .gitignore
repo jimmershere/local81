@@ -9,6 +9,7 @@ htmlcov/
 .env
 .env.*
 build/
+site/
 dist/
 .eggs/
 *.egg

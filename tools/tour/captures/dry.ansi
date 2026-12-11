@@ -1,0 +1,20 @@
+
+[1m[36m══ shiftmule dry run — hello [0m
+[34m  ·[0m Say hello from every host and show its uptime.
+
+[1m[36m══ web1  deploy@web1.example.com [0m
+[1m── who and where[0m
+[33m  [dry-run][0m ssh -i /home/ops/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o CheckHostIP=no -o ConnectTimeout=10 deploy@web1.example.com -- 'bash -c '"'"'echo "$(whoami)@$(hostname) — $(uptime -p)"'"'"''
+[1m── report[0m
+[34m  ·[0m web1 says: <dry-run>
+
+[1m[36m══ web2  deploy@web2.example.com [0m
+[1m── who and where[0m
+[33m  [dry-run][0m ssh -i /home/ops/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o CheckHostIP=no -o ConnectTimeout=10 deploy@web2.example.com -- 'bash -c '"'"'echo "$(whoami)@$(hostname) — $(uptime -p)"'"'"''
+[1m── report[0m
+[34m  ·[0m web2 says: <dry-run>
+[1m── Summary[0m
+  [34m·[0m web1             planned     would run=1 skipped=0
+  [34m·[0m web2             planned     would run=1 skipped=0
+  [33mDRY RUN — no host was contacted. Re-run with --apply to execute.[0m
+

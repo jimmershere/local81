@@ -44,6 +44,10 @@ dev = [
   "pytest>=8",
   "ruff>=0.8",
 ]
+# Builds the documentation site (mkdocs.yml). Never needed to run ShiftMule.
+docs = [
+  "mkdocs-material>=9.5",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
