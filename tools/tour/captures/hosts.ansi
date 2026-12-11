@@ -1,0 +1,6 @@
+
+[1m[36m══ inventory inventory.yml [0m
+  web1             deploy@web1.example.com      key          control -> web1
+  web2             deploy@web2.example.com      key          control -> web2
+  [2m@web            [0m web1, web2
+

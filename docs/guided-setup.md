@@ -5,6 +5,7 @@
 ## What it asks
 
 The interview walks through one bounded first-deploy path:
+
 - project name
 - default scope name
 - local source directory
@@ -18,6 +19,7 @@ The interview walks through one bounded first-deploy path:
 ## What it writes
 
 At the end, ShiftMule writes:
+
 - `.shiftmule/config.ini` — current runtime config used by the Phase 1 commands
 - `.shiftmule/config.yaml` — human-friendly mirror of the same setup
 - `.shiftmule/state/<scope>.json`

@@ -1,0 +1,4 @@
+
+[1m[36m══ lint playbooks/hello.yml [0m
+[32m  ✔[0m hello: 1 host entry, 2 task(s), OK
+

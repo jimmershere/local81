@@ -1,0 +1,13 @@
+[1m── web1  deploy@web1.example.com[0m
+[34m  ·[0m route: control -> web1
+[34m  ·[0m key: /home/ops/.ssh/id_ed25519
+[34m  ·[0m host keys: StrictHostKeyChecking=yes
+[32m  ✔[0m reachable; passwordless sudo: yes
+[1m── web2  deploy@web2.example.com[0m
+[34m  ·[0m route: control -> web2
+[34m  ·[0m key: /home/ops/.ssh/id_ed25519
+[34m  ·[0m host keys: StrictHostKeyChecking=yes
+[32m  ✔[0m reachable; passwordless sudo: yes
+[1m── Summary[0m
+  2 reachable, 0 unreachable
+

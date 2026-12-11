@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Set up a project and check access",
+    "steps": [
+      {"cmd": "shiftmule start --hosts web1.example.com,web2.example.com --user deploy", "out": "start"},
+      {"cmd": "shiftmule hosts", "out": "hosts"},
+      {"cmd": "shiftmule ping all", "out": "ping"}
+    ]
+  },
+  "run": {
+    "title": "Lint, dry run, then apply",
+    "steps": [
+      {"cmd": "shiftmule lint playbooks/hello.yml", "out": "lint"},
+      {"cmd": "shiftmule run playbooks/hello.yml", "out": "dry"},
+      {"cmd": "shiftmule run playbooks/hello.yml --apply", "out": "apply"}
+    ]
+  },
+  "record": {
+    "title": "One-off commands and the run record",
+    "steps": [
+      {"cmd": "shiftmule exec web --apply -- uptime", "out": "exec"},
+      {"cmd": "shiftmule history --limit 5", "out": "history"},
+      {"cmd": "shiftmule audit verify", "out": "audit"}
+    ]
+  }
+}

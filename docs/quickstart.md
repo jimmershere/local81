@@ -64,6 +64,10 @@ shiftmule history --limit 5      # recent runs
 shiftmule audit verify           # the run log has not been edited
 ```
 
+Run records are kept with the project when it has a `.shiftmule/` directory.
+Create one before your first `--apply` with `mkdir -m 700 .shiftmule`. Without
+it, records go to `~/.local/state/shiftmule`; run these two commands from there.
+
 ## Good first habits
 
 - Read the dry run before adding `--apply`.

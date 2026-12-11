@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Documentation site at <https://jimmershere.github.io/shiftmule/>, built with
+  MkDocs Material from `docs/` (`mkdocs.yml`, `make docs`, `make docs-serve`) and
+  published by `.github/workflows/docs.yml` on every merge to `main`.
+- New pages: `docs/tour.md` (three short videos and screenshots of setup, a
+  first run and the run record, rendered from captured output by
+  `tools/tour/render.cjs`) and `docs/contributing.md` (developer setup, code
+  map, ground rules).
+- Quickstart now says where run records go when a project has no `.shiftmule/`
+  directory, so `history` and `audit verify` find them.
+
 ### Renamed
 - **Local-81 is now ShiftMule.** The command is `shiftmule`, the Python package
   is `shiftmule`, project state lives in `.shiftmule/`, per-user files in

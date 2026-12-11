@@ -60,6 +60,7 @@ command — `shiftmule exec web --apply -- df -h`.
 
 ### `shiftmule doctor` reports missing binaries
 Install or expose these on `PATH`:
+
 - ssh
 - rsync
 - find
@@ -68,12 +69,14 @@ Install or expose these on `PATH`:
 - python3
 
 Then rerun:
+
 ```bash
 shiftmule doctor
 ```
 
 ### Guided setup stops before writing config
 Usually one of these was missing:
+
 - source directory
 - target directory
 - server list
@@ -85,6 +88,7 @@ ShiftMule can keep a placeholder path in the config, but that is a warning sign.
 
 ### `shiftmule plan --summary` shows zero files
 Check:
+
 - the source directory is correct
 - files actually exist there
 - scope filters are not excluding your target scope
@@ -92,6 +96,7 @@ Check:
 
 ### `shiftmule deploy` says it cannot find the plan file
 Use the full path to the plan JSON, for example:
+
 ```bash
 shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main
 ```
@@ -101,10 +106,12 @@ The `--scope` value must match a scope present in the plan. Recheck the scope na
 
 ### A deploy step fails
 ShiftMule writes the failing step into the latest run record. Inspect:
+
 - terminal output
 - `.shiftmule/runs/<run-id>/run.json`
 
 Common causes:
+
 - bad SSH access
 - wrong target path
 - missing remote directories
@@ -112,6 +119,7 @@ Common causes:
 
 ### Status is empty
 If `shiftmule status` shows no completed runs yet, you have not run deploy successfully in this project. Start with:
+
 ```bash
 shiftmule plan --summary
 shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --dry-run
@@ -119,6 +127,7 @@ shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --dry-run
 
 ### I want the safest first deploy possible
 Use all of these together:
+
 - backups enabled
 - `max_parallel = 1`
 - `shiftmule deploy --dry-run`
@@ -126,6 +135,7 @@ Use all of these together:
 
 ### `shiftmule pull` does not target the hosts I expected
 Check:
+
 - the scope name is correct
 - the config or profile actually contains those hosts
 - `--hosts` uses a comma-separated host list
@@ -133,6 +143,7 @@ Check:
 
 ### `shiftmule diag` feels too broad for a first try
 Start smaller:
+
 - pass one host with `--hosts`
 - use `--dry-run`
 - add `--pid` only when you know the target process
@@ -144,6 +155,7 @@ Add `[database "NAME"]` sections to `.shiftmule/config.ini` or a `databases:` ma
 
 ### `shiftmule db` reports missing Oracle or PostgreSQL tools
 Oracle and PostgreSQL support wraps installed CLIs. Install the relevant client tools on the operator or managed host:
+
 - Oracle: SQL*Plus or SQLcl, RMAN, Data Pump, ADRCI, listener tools, AHF/ORAchk where supportable
 - PostgreSQL: `psql`, `pg_dump`, `pg_basebackup`, Barman or pgBackRest, exporters, pgBadger
 
@@ -169,6 +181,7 @@ To reduce noise while reviewing gaps, add `--no-include-passed`.
 
 ### Where to look when confused
 In order:
+
 1. `shiftmule doctor`
 2. `shiftmule status`
 3. latest plan JSON

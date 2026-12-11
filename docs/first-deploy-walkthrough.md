@@ -6,7 +6,9 @@ This walkthrough assumes a simple Phase 1 setup with one scope named `main`.
 ```bash
 shiftmule init --guided
 ```
+
 Suggested first answers:
+
 - scope: `main`
 - backups: `yes`
 - fail fast: `yes`
@@ -18,13 +20,16 @@ That gives you a cautious first rollout.
 ```bash
 shiftmule doctor
 ```
+
 You want a clean result or only minor warnings before the first live deploy.
 
 ## 3. Generate the plan summary
 ```bash
 shiftmule plan --summary
 ```
+
 Look for:
+
 - the correct scope name
 - the right servers
 - the expected file count
@@ -32,6 +37,7 @@ Look for:
 
 ## 4. Find the plan file
 If you need the full plan path:
+
 ```bash
 ls -1 .shiftmule/plans/*.plan.json | tail -n1
 ```
@@ -40,13 +46,16 @@ ls -1 .shiftmule/plans/*.plan.json | tail -n1
 ```bash
 shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --dry-run
 ```
+
 This records a run without executing remote commands.
 
 ## 6. Run the live deploy
 ```bash
 shiftmule deploy --plan .shiftmule/plans/<plan-id>.plan.json --scope main --fail-fast
 ```
+
 What to expect:
+
 - ShiftMule shows the selected plan and scope
 - each step is announced as it runs
 - failures are called out clearly
@@ -56,6 +65,7 @@ What to expect:
 ```bash
 shiftmule status
 ```
+
 If the deploy succeeded, you should see the latest run ID and result.
 
 ## 8. If deploy fails

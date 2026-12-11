@@ -1,0 +1,89 @@
+site_name: ShiftMule
+site_description: Agentless deployment and runbooks for Linux fleets. Check the plan. Run the job. Leave a record.
+site_url: https://jimmershere.github.io/shiftmule/
+repo_url: https://github.com/jimmershere/shiftmule
+repo_name: jimmershere/shiftmule
+edit_uri: edit/main/docs/
+copyright: MIT licensed. ShiftMule was called Local-81 until December 2026.
+
+# Pages use plain relative <img>/<video> paths so they also read correctly on
+# GitHub; flat .html URLs keep those paths valid on the site.
+use_directory_urls: false
+
+theme:
+  name: material
+  logo: assets/shiftmule-grady-192.png
+  favicon: assets/shiftmule-grady-192.png
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Switch to light mode}
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - assets/site.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.superfences
+  - pymdownx.details
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Get started:
+      - See it run: tour.md
+      - Learn in ten minutes: learn.md
+      - Quickstart: quickstart.md
+      - Setup guide: setup-guide.md
+      - When to use ShiftMule: when-to-use-shiftmule.md
+      - Troubleshooting: troubleshooting.md
+  - Orchestrate hosts:
+      - Playbooks: playbooks.md
+      - SSH access: ssh-access.md
+      - Scheduling and triggers: scheduling.md
+  - Deploy files:
+      - First deploy walkthrough: first-deploy-walkthrough.md
+      - Guided setup: guided-setup.md
+      - Plan schema (v2): plan-schema.md
+      - Config schema: config-schema.md
+      - Desired-state convergence: desired-state.md
+      - Fleet execution: fleet.md
+      - Connectors: connectors.md
+      - Hooks: hooks.md
+      - Profiles: profiles.md
+      - Rollback and run GC: rollback.md
+  - Prove and protect:
+      - Audit ledger: audit-ledger.md
+      - Secrets: secrets.md
+      - Command execution safety: command-execution-safety.md
+  - Reference:
+      - Command reference: commands.md
+      - "Web UI: Semaphore and n8n": ui-semaphore-n8n.md
+  - Contribute: contributing.md

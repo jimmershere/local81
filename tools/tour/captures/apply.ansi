@@ -1,0 +1,24 @@
+
+[1m[36m══ shiftmule apply — hello [0m
+[34m  ·[0m Say hello from every host and show its uptime.
+
+[1m[36m══ web1  deploy@web1.example.com [0m
+[1m── who and where[0m
+[34m  ·[0m $ echo "$(whoami)@$(hostname) — $(uptime -p)"
+      deploy@web1.example.com — up 2 weeks, 1 day, 20 hours, 14 minutes
+[32m  ✔[0m who and where (rc=0)
+[1m── report[0m
+[34m  ·[0m web1 says: deploy@web1.example.com — up 2 weeks, 1 day, 20 hours, 14 minutes
+
+[1m[36m══ web2  deploy@web2.example.com [0m
+[1m── who and where[0m
+[34m  ·[0m $ echo "$(whoami)@$(hostname) — $(uptime -p)"
+      deploy@web2.example.com — up 1 day, 13 hours, 26 minutes
+[32m  ✔[0m who and where (rc=0)
+[1m── report[0m
+[34m  ·[0m web2 says: deploy@web2.example.com — up 1 day, 13 hours, 26 minutes
+[1m── Summary[0m
+  [32m✔[0m web1             ok          changed=0 ran=1 ok=1 skipped=0 ignored=0 failed=0
+  [32m✔[0m web2             ok          changed=0 ran=1 ok=1 skipped=0 ignored=0 failed=0
+  [2mrun record: .shiftmule/runs/20261211T121512Z-run/run.json (chained into the audit ledger)[0m
+
