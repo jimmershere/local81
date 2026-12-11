@@ -77,3 +77,14 @@ def test_user_inventory_falls_back_to_the_old_location(tmp_path: Path, monkeypat
 def test_old_command_name_announces_the_rename(argv0: str, expected: bool, capsys) -> None:
     legacy.announce_rename(argv0)
     assert ("local81 is now shiftmule" in capsys.readouterr().err) is expected
+
+
+def test_closed_pipe_ends_quietly() -> None:
+    """`shiftmule help | head -1` must not print a traceback."""
+    import subprocess
+    import sys
+
+    proc = subprocess.run(
+        f"{sys.executable} -m shiftmule.cli help | head -1", shell=True, capture_output=True, text=True,
+        env={**__import__("os").environ, "PYTHONPATH": "src"})
+    assert proc.stdout.startswith("ShiftMule") and "Traceback" not in proc.stderr and "BrokenPipe" not in proc.stderr

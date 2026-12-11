@@ -402,6 +402,18 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    """Entry point. A closed pipe (`shiftmule hosts | head`) ends quietly, like any Unix tool."""
+    try:
+        return _main()
+    except BrokenPipeError:
+        import os
+
+        # Point stdout at /dev/null so the interpreter's exit-time flush cannot raise again.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
+
+
+def _main() -> int:
     if len(sys.argv) == 2 and sys.argv[1] == "help":
         print_command_reference()
         return 0
