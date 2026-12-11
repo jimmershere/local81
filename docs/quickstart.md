@@ -1,5 +1,7 @@
 # ShiftMule quickstart
 
+<img src="assets/shiftmule-wordmark.png" alt="ShiftMule" width="420">
+
 From nothing to a run on a real host in about ten minutes. For the reasoning
 behind each step, read [learn.md](learn.md); for every option,
 [commands.md](commands.md).

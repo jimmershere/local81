@@ -1,9 +1,6 @@
 # ShiftMule
 
-<img src="assets/shiftmule-grady.png" alt="Grady, the ShiftMule mascot" width="220">
-
-**Agentless deployment and runbooks for Linux fleets.**
-Check the plan. Run the job. Leave a record.
+<img src="assets/shiftmule-hero.png" alt="ShiftMule. Agentless deployment and runbooks for Linux fleets. Check the plan. Run the job. Leave a record. With Grady, the runbook mule." width="840">
 
 ShiftMule runs your work on other machines over plain SSH and rsync, with nothing
 installed on them. Describe your hosts once, write a playbook you can read top to
@@ -41,3 +38,7 @@ ShiftMule was called Local-81 until December 2026; the `local81` command still w
 ## Reference
 - [Command reference](commands.md) — every command, option, exit code, environment variable
 - [Web UI: Semaphore & n8n](ui-semaphore-n8n.md)
+
+<p align="center">
+  <img src="assets/shiftmule-slogan.png" alt="Don't be an @$$. ShiftMule it." width="560">
+</p>

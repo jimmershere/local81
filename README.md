@@ -1,11 +1,6 @@
 <p align="center">
-  <img src="docs/assets/shiftmule-grady.png" alt="Grady, the ShiftMule mascot: a steady-eyed mule in a hi-vis orange vest holding a navy runbook with an orange bookmark." width="300">
+  <img src="docs/assets/shiftmule-hero.png" alt="ShiftMule. Agentless deployment and runbooks for Linux fleets. Check the plan. Run the job. Leave a record. Beside the wordmark stands Grady, a steady-eyed mule in a hi-vis orange vest holding a navy runbook." width="840">
 </p>
-
-<h1 align="center">ShiftMule</h1>
-
-<p align="center"><b>Agentless deployment and runbooks for Linux fleets.</b><br>
-Check the plan. Run the job. Leave a record.</p>
 
 <p align="center">
   <a href="https://github.com/jimmershere/shiftmule/actions/workflows/ci.yml"><img src="https://github.com/jimmershere/shiftmule/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -117,6 +112,10 @@ A live, run-it-on-your-own-hardware stress test: ShiftMule manages **10 heteroge
 Every panel on that page is real captured output (5–10s clips): deploy to ten hosts over SSH+rsync, drift detection & repair, and `audit verify` / `prove` / `emit`.
 
 ## Meet Grady
+
+<p align="center">
+  <img src="docs/assets/shiftmule-slogan.png" alt="Don't be an @$$. ShiftMule it." width="620">
+</p>
 
 Grady is the mule on the cover: hi-vis vest, name tag, runbook under one arm, and
 the expression of someone who has read the plan and expects you to as well. He is
